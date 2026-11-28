@@ -11,7 +11,8 @@ session. Checkpoint 4 records [generator and native campaign
 evidence](docs/DYNETIKAT_V11_CAMPAIGN.md). The reconstructed reference
 runtime agreed with Lean on all 120 pinned query dispatches. The recorded
 Ubuntu timing campaign completed, including the separate timeout recovery.
-The canonical benchmark on the final 20-core host remains pending.
+The canonical [six-CPU Campaign D benchmark](docs/DYNETIKAT_V11_CAMPAIGN_D.md)
+completed with all 960 observations validated.
 
 The three packages are physically extracted. The repository and local checkout
 renames are complete, and all four Docker verification jobs passed on Ubuntu

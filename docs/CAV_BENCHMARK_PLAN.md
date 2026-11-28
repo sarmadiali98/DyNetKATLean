@@ -13,13 +13,15 @@ This plan carries forward the benchmark and release work in the [project roadmap
 
 After C, finish the KATLean → NetKATLean → DyNetKATLean separation. For each package, independently exercise build, smoke, test-all, verify, docker-build, docker-test, and consumer-test, and provide independent CI, Docker, and consumer examples. Finish the historical DyNetiKAT reference Docker image, then complete the project-wide em dash cleanup and guard. Freeze the release candidate, complete the performance-gap forensic audit, and run D only after its validation gate passes.
 
-## Reproduction host decision
+## Six-CPU campaign results
 
-The six-core Ubuntu paper-reproduction pilot was intentionally abandoned. Its partial measurements were discarded and are excluded from benchmark evidence. The completed six-core Ubuntu campaign and the passing [benchmark-validation gate](DYNETIKAT_V11_BENCHMARK_VALIDATION.md) remain valid same-host preliminary and forensic evidence.
+Campaign D completed on the six-logical-CPU Ubuntu host.
+The [final results](DYNETIKAT_V11_CAMPAIGN_D.md) give the matched end-to-end
+and checking-only measurements. Keep any future 20-core results separate.
 
-Start the full paper-faithful reproduction on the available 20-core server. The paper uses parallel checking, and All Properties includes nine properties. The server provides room to run a worker per property. Before execution, capture the exact hardware and software provenance, including physical and logical core counts, CPU affinity and limits, OS, runtime and tool revisions. Explicitly configure and record the worker count for each workload. Use nine property workers for All Properties to follow the paper's one-worker-per-property description, and document the explicit policies for the other workloads and preprocessing.
-
-Keep results from different machines out of direct speedup ratios. Decide separately whether the 20-core server should host the final canonical CAV benchmark. If selected, run both Lean and DyNetiKAT on that server under the matched protocol.
+Campaign C completed separately on the six-CPU host. Its All Properties
+batch uses nine property workers, oversubscribing the six logical CPUs.
+The earlier abandoned pilot is excluded from the completed results.
 
 ## Workload definitions and interpretation
 

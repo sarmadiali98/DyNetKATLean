@@ -4,8 +4,8 @@ The mathematical formalization of [DyNetKAT arXiv v4](https://arxiv.org/abs/2102
 is complete under the [documented typed scope](docs/PAPER_CONFORMANCE.md),
 including the distributed-controller and FatTree case studies. The scope
 records the unresolved paper ambiguity in Definition 17 (nested negation).
-DyNetiKAT v1.1 reproduction is tracked separately. The canonical benchmarks
-have not run on the final 20-core host.
+Campaign D measured a 215.67× overall end-to-end speedup and a 1,635.54× checking-only speedup on the six-logical-CPU Ubuntu host.
+See the [Campaign D results](docs/DYNETIKAT_V11_CAMPAIGN_D.md).
 
 ## Clone the repository
 
