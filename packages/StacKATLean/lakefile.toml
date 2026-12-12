@@ -1,0 +1,10 @@
+name = "StacKATLean"
+version = "0.1.0"
+defaultTargets = ["StacKATLean"]
+
+[[require]]
+name = "NetKATLean"
+path = "../NetKATLean"
+
+[[lean_lib]]
+name = "StacKATLean"
