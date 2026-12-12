@@ -1,0 +1,453 @@
+{
+  "output": "/home/ali/.cache/dnk-dup-free-unbounded/campaign",
+  "katch_source": "/home/ali/.cache/dnk-dup-free-unbounded/KATch",
+  "jar": "/home/ali/.cache/dnk-dup-free-unbounded/KATch/target/scala-3.3.1/KATch-assembly-0.1.0-SNAPSHOT.jar",
+  "cpu": 2,
+  "blocks": 5,
+  "warmup": 64,
+  "samples": 21,
+  "timeout": null,
+  "warm_timeout": null,
+  "no_deadline": true,
+  "cases": [
+    {
+      "case": "chain-8-eq",
+      "family": "chain",
+      "scale": "8",
+      "fields": 1,
+      "values": 8,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 67,
+      "sha256": "165a296f65115c9baea3a14ac9b9ab455bda514323709f84ced576ed553bbb03"
+    },
+    {
+      "case": "chain-8-ne",
+      "family": "chain",
+      "scale": "8",
+      "fields": 1,
+      "values": 8,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        7
+      ],
+      "tokens": 65,
+      "sha256": "b3ea2663b5e09fe7eb433100dcd711bebda3b9696867838762cf778f2f0341ab"
+    },
+    {
+      "case": "chain-16-eq",
+      "family": "chain",
+      "scale": "16",
+      "fields": 1,
+      "values": 16,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 131,
+      "sha256": "0f43b535cc6ad33e3176f15a7ecc98f2f3ff85f48deea330e14efe500d512714"
+    },
+    {
+      "case": "chain-16-ne",
+      "family": "chain",
+      "scale": "16",
+      "fields": 1,
+      "values": 16,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        15
+      ],
+      "tokens": 129,
+      "sha256": "071f0a43f0bcf51407cf1f36bc5371a839b89918f044d7961f8a0f1790833734"
+    },
+    {
+      "case": "chain-32-eq",
+      "family": "chain",
+      "scale": "32",
+      "fields": 1,
+      "values": 32,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 259,
+      "sha256": "b21e83d48b84ade2cbb3cf28e0bd843cd375bc0a91f20dde54275beebb5569d5"
+    },
+    {
+      "case": "chain-32-ne",
+      "family": "chain",
+      "scale": "32",
+      "fields": 1,
+      "values": 32,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        31
+      ],
+      "tokens": 257,
+      "sha256": "03104f877fedd730c5a943bef2ed9f4cb9546009a7440efd8be2ebbf1ba2ee1f"
+    },
+    {
+      "case": "chain-64-eq",
+      "family": "chain",
+      "scale": "64",
+      "fields": 1,
+      "values": 64,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 515,
+      "sha256": "4aa2e777c437dfb2d18d77d63d606e9f3265c7543a01b35651d76dd8dbcbad7c"
+    },
+    {
+      "case": "chain-64-ne",
+      "family": "chain",
+      "scale": "64",
+      "fields": 1,
+      "values": 64,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        63
+      ],
+      "tokens": 513,
+      "sha256": "cb63913c4bba795840b7ccdce3b43ada890578bda244ed97d465b5755548efc3"
+    },
+    {
+      "case": "chain-128-eq",
+      "family": "chain",
+      "scale": "128",
+      "fields": 1,
+      "values": 128,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 1027,
+      "sha256": "31cd4a4fc217a1e1739b3326c49ce2da4f09592a2bcc358df1d8e03d4532841b"
+    },
+    {
+      "case": "chain-128-ne",
+      "family": "chain",
+      "scale": "128",
+      "fields": 1,
+      "values": 128,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        127
+      ],
+      "tokens": 1025,
+      "sha256": "60347f33f9c97d3b614abfa91fbfd54218f5490595683754c08b6f4b3e097bc7"
+    },
+    {
+      "case": "grid-3-eq",
+      "family": "grid",
+      "scale": "3",
+      "fields": 1,
+      "values": 9,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 153,
+      "sha256": "4df173b84641133ae434287b45f64338173fc541f95f5767d4acc8295afcef15"
+    },
+    {
+      "case": "grid-3-ne",
+      "family": "grid",
+      "scale": "3",
+      "fields": 1,
+      "values": 9,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        8
+      ],
+      "tokens": 151,
+      "sha256": "6b5619e80e2c75ad0420ba5133671d74ade568e67a62c962e164c86f118da5cd"
+    },
+    {
+      "case": "grid-4-eq",
+      "family": "grid",
+      "scale": "4",
+      "fields": 1,
+      "values": 16,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 291,
+      "sha256": "6965e264f1aaa0dd78d5c31c681baad7c5e69ed05c024acb40944f4fd19eae19"
+    },
+    {
+      "case": "grid-4-ne",
+      "family": "grid",
+      "scale": "4",
+      "fields": 1,
+      "values": 16,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        15
+      ],
+      "tokens": 289,
+      "sha256": "81104e0e0efa3f2a35dcdb3f8d70763ae80d32f4a42947e8c111afa9944ae30d"
+    },
+    {
+      "case": "grid-6-eq",
+      "family": "grid",
+      "scale": "6",
+      "fields": 1,
+      "values": 36,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 699,
+      "sha256": "dc7bddc86df2d43c8130bf0c69b900c7d3170dfeccec5b5f006fe3cdc4e5cb22"
+    },
+    {
+      "case": "grid-6-ne",
+      "family": "grid",
+      "scale": "6",
+      "fields": 1,
+      "values": 36,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        35
+      ],
+      "tokens": 697,
+      "sha256": "173c6c47feade87d24503aa3da54e0f12c128456ff43270d93956c40abac9cff"
+    },
+    {
+      "case": "grid-8-eq",
+      "family": "grid",
+      "scale": "8",
+      "fields": 1,
+      "values": 64,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 1283,
+      "sha256": "86f64e6deb9001bc8e25e86ab5df8989ff3147271bc609c0458fd201efee813d"
+    },
+    {
+      "case": "grid-8-ne",
+      "family": "grid",
+      "scale": "8",
+      "fields": 1,
+      "values": 64,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        63
+      ],
+      "tokens": 1281,
+      "sha256": "27155d84ff476c28c3d1e04e329a82775094359640f0bc5c3624c0ca58cad962"
+    },
+    {
+      "case": "pipeline-1-eq",
+      "family": "pipeline",
+      "scale": "1",
+      "fields": 1,
+      "values": 4,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 26,
+      "sha256": "ae61420cfc79a7521d862505f4f68328850fd7542316f205f584f352d07f362d"
+    },
+    {
+      "case": "pipeline-1-ne",
+      "family": "pipeline",
+      "scale": "1",
+      "fields": 1,
+      "values": 4,
+      "expected": false,
+      "oracle_witness": [
+        2,
+        1
+      ],
+      "tokens": 22,
+      "sha256": "dc1425b57862ec49ab908fe038e83ddf8bead23fda0c43c82136fd14a5bfcf53"
+    },
+    {
+      "case": "pipeline-2-eq",
+      "family": "pipeline",
+      "scale": "2",
+      "fields": 2,
+      "values": 4,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 54,
+      "sha256": "1ba89f253c5409bccc9c16bc9c8dfa69e1ecd043e95059951d47985a9ce6e36a"
+    },
+    {
+      "case": "pipeline-2-ne",
+      "family": "pipeline",
+      "scale": "2",
+      "fields": 2,
+      "values": 4,
+      "expected": false,
+      "oracle_witness": [
+        8,
+        4
+      ],
+      "tokens": 48,
+      "sha256": "612aba08a3fe81e39c7c225ff6d2382201d60e176ad7e0aa54e7828208c9d2b3"
+    },
+    {
+      "case": "pipeline-3-eq",
+      "family": "pipeline",
+      "scale": "3",
+      "fields": 3,
+      "values": 4,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 82,
+      "sha256": "952977394736251deb71847155d4291f2b22921253016ffa848388398c9d1bc2"
+    },
+    {
+      "case": "pipeline-3-ne",
+      "family": "pipeline",
+      "scale": "3",
+      "fields": 3,
+      "values": 4,
+      "expected": false,
+      "oracle_witness": [
+        32,
+        16
+      ],
+      "tokens": 76,
+      "sha256": "58a9ae8eb5051838e942308ec6eefed9d45d6d30e6a2ae1b2e2eae5f2406a778"
+    },
+    {
+      "case": "pipeline-4-eq",
+      "family": "pipeline",
+      "scale": "4",
+      "fields": 4,
+      "values": 4,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 110,
+      "sha256": "51c14760c61e97ba0437021116d2f971920ed29aa7cbf2c6be45a293166ae289"
+    },
+    {
+      "case": "pipeline-4-ne",
+      "family": "pipeline",
+      "scale": "4",
+      "fields": 4,
+      "values": 4,
+      "expected": false,
+      "oracle_witness": [
+        128,
+        64
+      ],
+      "tokens": 104,
+      "sha256": "4e6c7c74f215f7e52ec0d2c2b124a3a9dc056b23e8269ec4c999c88564118c6a"
+    },
+    {
+      "case": "topology-Mren-eq",
+      "family": "topology",
+      "scale": "Mren",
+      "fields": 1,
+      "values": 6,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 79,
+      "sha256": "1bf493df6c0a00ee9d96fff0e492aa9e7ceece5bf6b993acd105156db3e75412"
+    },
+    {
+      "case": "topology-Mren-ne",
+      "family": "topology",
+      "scale": "Mren",
+      "fields": 1,
+      "values": 6,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        5
+      ],
+      "tokens": 77,
+      "sha256": "64ab8fcdc28a529f3fe5733894442a7a4136614d7587fcf9cf00e816ffb8d0be"
+    },
+    {
+      "case": "topology-Belnet2003-eq",
+      "family": "topology",
+      "scale": "Belnet2003",
+      "fields": 1,
+      "values": 23,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 453,
+      "sha256": "12e9e5a961444d974de29f264bf9cc7e58532e901387c0be41b408fb48fc65e6"
+    },
+    {
+      "case": "topology-Belnet2003-ne",
+      "family": "topology",
+      "scale": "Belnet2003",
+      "fields": 1,
+      "values": 23,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        22
+      ],
+      "tokens": 451,
+      "sha256": "a61b46378a00516f4c1f03d33cfe5562a48353802f9a9dfb404d382be40e5ece"
+    },
+    {
+      "case": "topology-Cogentco-eq",
+      "family": "topology",
+      "scale": "Cogentco",
+      "fields": 1,
+      "values": 197,
+      "expected": true,
+      "oracle_witness": null,
+      "tokens": 3129,
+      "sha256": "6800c3b4f6d2283b02121756db2c1291e07c5d4fc2d9df961feeb88b7e75a555"
+    },
+    {
+      "case": "topology-Cogentco-ne",
+      "family": "topology",
+      "scale": "Cogentco",
+      "fields": 1,
+      "values": 197,
+      "expected": false,
+      "oracle_witness": [
+        0,
+        196
+      ],
+      "tokens": 3127,
+      "sha256": "20cb50b85fa5c4ac1d82e1bc9626c677ac4af6a7d59d4125542b32b08b2e8f2d"
+    }
+  ],
+  "katch_revision": "c47e7419c5b78f48361faeeaadfbe56b430eb224",
+  "katch_jar_sha256": "fc9aebce569257bbb0b637cfcb1438ce94c38414f2174a183ffb49aae5f8469f",
+  "lean_binary_sha256": "bb5b88a6d9c37363800f78f719f6b2fa10c0318e88b1b72c66142a46ba078abc",
+  "git_revision": "2a8893ed41cceaf03e5e64aaef52732c23fa769e",
+  "lean_version": "Lake version 5.0.0-6caaee8 (Lean version 4.19.0)",
+  "java_version": "openjdk version \"25.0.5.1\" 2026-11-17\nOpenJDK Runtime Environment (build 25.0.5.1+2-1-26.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-26.04.1-Ubuntu, mixed mode, sharing)",
+  "python_version": "3.14.7 (main, Aug  5 2026, 10:29:49) [GCC 13.3.0]",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  6\nOn-line CPU(s) list:                     0-5\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz\nCPU family:                              6\nModel:                                   158\nThread(s) per core:                      1\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                10\nCPU(s) scaling MHz:                      95%\nCPU max MHz:                             4100.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                6000.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\nL1d cache:                               192 KiB (6 instances)\nL1i cache:                               192 KiB (6 instances)\nL2 cache:                                1.5 MiB (6 instances)\nL3 cache:                                9 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-5\nVulnerability Gather data sampling:      Vulnerable\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                      Mitigation; PTE Inversion\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT disabled\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Mitigation; Microcode\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Mitigation; TSX disabled\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+  "governor": "powersave",
+  "commands": {
+    "lean": [
+      "taskset",
+      "-c",
+      "2",
+      "/home/ali/Desktop/DyNetKATLean/lean/.lake/build/bin/netkat-dup-free-bench"
+    ],
+    "katch": [
+      "taskset",
+      "-c",
+      "2",
+      "java",
+      "-Xms256m",
+      "-Xmx4g",
+      "-Xss10m",
+      "-XX:ActiveProcessorCount=1",
+      "-cp",
+      "/home/ali/.cache/dnk-dup-free-unbounded/KATch/target/scala-3.3.1/KATch-assembly-0.1.0-SNAPSHOT.jar",
+      "nkpl.KatchBenchmark"
+    ]
+  },
+  "seed": 20261207,
+  "warm_gate_check_ns": 300000000,
+  "sources": {
+    "benchmarks/dup-free/run.py": "e67e27b1786c70c1e052e0745b52350c19451dcc00c78f6389f7faa573e1db8c",
+    "benchmarks/dup-free/KatchBenchmark.scala": "d346b9b1f78a6edc6bffb8cb0a524efba3b633ff94d47d9c078e3b359c32287b",
+    "lean/DyNetKAT/BenchmarkDupFree.lean": "0a9fe7b9c8c31911fb82eea000860fbc5bd9ec901d807496581595b20269116a",
+    "lean/lake-manifest.json": "ecc1bdd1afab860f254540b5b19a115869f466a68452b9a11b731359094159db"
+  }
+}

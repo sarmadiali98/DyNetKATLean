@@ -89,6 +89,8 @@ uses symbolic closure and the field-level partition axiom. The public
 through the symbolic checker. `legacyNetkatEquiv` is the regression oracle.
 
 See the [symbolic frontend and dependency audit](docs/NETKAT_AUDIT.md).
+The [dup-free NetKATLean–KATch comparison](benchmarks/dup-free/RESULTS.md)
+reports matched fresh-process and warmed API measurements.
 
 See [NATIVE_KAT.md](docs/NATIVE_KAT.md) for the theorem chain and proof construction.
 

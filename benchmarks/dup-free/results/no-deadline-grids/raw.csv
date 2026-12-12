@@ -1,0 +1,5 @@
+case,block,order,engine,mode,phase,sample,status,verdict,parse_ns,check_ns,process_wall_ns,exit
+grid-6-eq,0,0,lean,gate,gate,0,ok,true,279917,44373269422,44422418263,0
+grid-6-eq,0,1,katch,gate,gate,0,ok,true,72774830,388695338,694641918,0
+grid-8-eq,0,0,lean,gate,gate,0,ok,true,543252,835399777823,835438625164,0
+grid-8-eq,0,1,katch,gate,gate,0,ok,true,109188245,658215923,1017533692,0

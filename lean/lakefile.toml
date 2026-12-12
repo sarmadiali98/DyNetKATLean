@@ -25,3 +25,7 @@ path = "../packages/NetKATLean"
 [[require]]
 name = "DyNetKATLean"
 path = "../packages/DyNetKATLean"
+
+[[lean_exe]]
+name = "netkat-dup-free-bench"
+root = "DyNetKAT.BenchmarkDupFree"
