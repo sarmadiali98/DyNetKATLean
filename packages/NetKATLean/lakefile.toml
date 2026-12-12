@@ -8,3 +8,5 @@ path = "../KATLean"
 
 [[lean_lib]]
 name = "NetKATLean"
+# Include optional entry points (such as Full) used by package tests.
+globs = ["NetKATLean", "NetKATLean.+"]
