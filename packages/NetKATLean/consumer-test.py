@@ -21,9 +21,10 @@ def verify_consumer():
         root = Path(scratch)
         (root / "lean-toolchain").write_bytes((package / "lean-toolchain").read_bytes())
         (root / "lakefile.toml").write_text(
-            'name = "Consumer"\ndefaultTargets = ["Consumer"]\n'
+            'name = "Consumer"\ndefaultTargets = ["Consumer", "FullConsumer"]\n'
             f'[[require]]\nname = "NetKATLean"\npath = {json.dumps(str(package))}\n'
             '[[lean_lib]]\nname = "Consumer"\n'
+            '[[lean_lib]]\nname = "FullConsumer"\n'
         )
         lock.update(name="Consumer", packages=[
             dict(type="path", name="NetKATLean", scope="", dir=str(package),
@@ -35,6 +36,12 @@ def verify_consumer():
         (root / ".lake").mkdir()
         (root / lock["packagesDir"]).symlink_to(cache, target_is_directory=True)
         (root / "Consumer.lean").write_bytes((package / "test_netkatlean_import.lean").read_bytes())
+        (root / "FullConsumer.lean").write_text(
+            'import NetKATLean.Full\n\n'
+            'open DyNetKAT.NetKAT.Full\n\n'
+            '#check regionCheck_eq_check\n'
+            '#guard !(regionCheck (.dup : SPPProgram 1 2) .id)\n'
+        )
 
         def lake(*args):
             return subprocess.check_output(["lake", *args], cwd=root, env=env, text=True).strip()

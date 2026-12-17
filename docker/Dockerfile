@@ -36,5 +36,5 @@ COPY lean/ lean/
 COPY python/ python/
 COPY scripts/verify.sh scripts/verify-package-independence.py scripts/katch_replay.py scripts/
 RUN python3 docker/link-locked-dependencies.py lean \
-    && lake -d lean build DyNetKAT dynetkat netkat-spp-bench +DyNetKAT.Experimental +DyNetKAT.NetKAT.Legacy
+    && lake -d lean build DyNetKAT dynetkat netkat-spp-bench netkat-full-bench +DyNetKAT.Experimental +DyNetKAT.NetKAT.Legacy
 CMD ["bash", "scripts/verify-release.sh"]

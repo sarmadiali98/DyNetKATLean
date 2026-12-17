@@ -37,3 +37,7 @@ root = "DyNetKAT.BenchmarkSPP"
 [[lean_exe]]
 name = "netkat-spp-only"
 root = "DyNetKAT.BenchmarkNoFactoring"
+
+[[lean_exe]]
+name = "netkat-full-bench"
+root = "DyNetKAT.BenchmarkFull"

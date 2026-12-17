@@ -1,0 +1,21 @@
+case,checker_path,left_closure,right_closure
+dup-star-unfold,region search,frontier,frontier
+dup-star-vs-12,region search,frontier,frontier
+guard-blocks-snapshot,region search,frontier,frontier
+same-final-different-order,region search,frontier,frontier
+silent-chain-16,single-SPP,,
+silent-chain-4,single-SPP,,
+silent-chain-8,single-SPP,,
+silent-chain-missing-16,single-SPP,,
+silent-chain-missing-4,single-SPP,,
+silent-chain-missing-8,single-SPP,,
+snapshot-before-vs-after,region search,frontier,frontier
+snapshot-branch-2,single-SPP,,
+snapshot-branch-3,single-SPP,,
+upstream-cycle-delete-dup,region search,frontier,frontier
+upstream-e4-vs-e5,region search,frontier,frontier
+upstream-e4-vs-e6,region search,frontier,frontier
+upstream-small-commute-after-star,region search,frontier,frontier
+upstream-small-dup-vs-same-output,region search,frontier,frontier
+upstream-small-nonempty-history,region search,frontier,frontier
+upstream-test-reachable-history,region search,frontier,frontier

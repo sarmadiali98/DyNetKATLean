@@ -8,7 +8,11 @@ smoke() {
 }
 
 test_all() {
+    lake build +NetKATLean.Full
+    printf '\n=== NetKATLean full-history regressions ===\n'
+    lake env lean test_full_netkat.lean
     for test in test_*.lean; do
+        [[ "$test" == test_full_netkat.lean ]] && continue
         lake env lean "$test"
     done
 }

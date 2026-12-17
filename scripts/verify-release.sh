@@ -27,7 +27,7 @@ case "${1:-all}" in
             cd lean
             # Compile the optional Lean modules exercised by regression tests.
             # No external KATch executable is used.
-            lake build DyNetKAT dynetkat +DyNetKAT.Experimental +DyNetKAT.NetKAT.Legacy
+            lake build DyNetKAT dynetkat netkat-full-bench +DyNetKAT.Experimental +DyNetKAT.NetKAT.Legacy
             for test in test_*.lean; do
                 printf '\n=== Integration Lean test: %s ===\n' "$test"
                 lake env lean "$test"

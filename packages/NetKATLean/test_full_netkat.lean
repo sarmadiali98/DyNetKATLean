@@ -112,4 +112,140 @@ example (p q r : Program schema) :
 #print axioms denote_embed_derives
 #print axioms historySemantics_preserves_tail
 
+-- Two different snapshots appear most recent first in the output history.
+example (x : schema.Packet) (f : schema.Field) (v : schema.Value f)
+    (tail : List schema.Packet) :
+    (denote (.seq .dup (.seq (.assign1 f v) .dup))).holds ⟨x, tail⟩
+      ⟨schema.model.update f v x, schema.model.update f v x :: x :: tail⟩ := by
+  exact (Emits.seq (.dup x) (.seq (.assign f v x) (.dup _))).sound tail
+
+-- Equal final packets do not make a recorded snapshot disappear.
+example (x : schema.Packet) : denote (.dup : Program schema) ≠ denote .id := by
+  intro eq
+  have trace := ((denote_eq_iff_emits _ _).mp eq x [x] x).mp (.dup x)
+  cases trace
+
+-- The trace contract covers all finite numbers of duplications.
+example (x : schema.Packet) (n : Nat) :
+    Emits (.star .dup) x (List.replicate n x) x := by
+  induction n with
+  | zero => exact .starZero .dup x
+  | succ n ih => simpa [List.replicate_succ'] using Emits.starStep ih (.dup x)
+
+#print axioms denote_iff_emits
+#print axioms denote_eq_iff_emits
+
+private abbrev tiny := PacketSchema.ofFields Unit (fun _ => Fin 2)
+private abbrev Tiny := Program tiny
+
+private def writeBit (v : Fin 2) : Tiny := .assign1 () v
+private def dupStar : Tiny := .star .dup
+
+private def boundedDup : Nat → Tiny
+  | 0 => .id
+  | n + 1 => .union .id (.seq .dup (boundedDup n))
+
+-- Tests and writes are silent, and test failure suppresses a later snapshot.
+#guard check (.seq (fieldTest () (0 : Fin 2)) .dup : Tiny)
+  (.seq .dup (fieldTest () (0 : Fin 2)))
+#guard check (.seq (.seq (writeBit 1) (fieldTest () (0 : Fin 2))) .dup) .drop
+
+-- The final packet is observed even if both programs record the same snapshot.
+#guard !check (.seq .dup (writeBit 0)) (.seq .dup (writeBit 1))
+-- Identical final packets can have different snapshots and histories.
+#guard !check (.seq (.seq (writeBit 0) .dup) (writeBit 1))
+  (.seq (.seq (writeBit 1) .dup) (writeBit 1))
+#guard !check (.seq (.seq (writeBit 0) .dup) (.seq (writeBit 1) .dup))
+  (.seq (.seq (writeBit 1) .dup) (.seq (.seq (writeBit 0) .dup) (writeBit 1)))
+
+-- True unbounded equivalences, including a nullable loop body.
+#guard check dupStar (.union .id (.seq .dup dupStar))
+#guard check (.star (.union .id .dup) : Tiny) dupStar
+#guard check (.seq dupStar dupStar) dupStar
+-- These approximants agree with dupStar for all words of length at most 32.
+#guard !check dupStar (boundedDup 32)
+#guard !check (boundedDup 32) dupStar
+
+#print axioms check_correct
+
+private abbrev SymTiny := SPPProgram 1 2
+private def setBit (v : Fin 2) : SPP.Policy 1 2 := .assign1 (0 : Fin 1) v
+private def atBit (v : Fin 2) : SPP.Policy 1 2 := .fieldTestFor (0 : Fin 1) v
+
+-- Exercise both engines independently on embedded policies.
+#eval do
+  let input : FieldDD.Pkt 1 2 := fun _ => 0
+  let guarded := (atBit 0).seq (setBit 1)
+  let cases : List (SPP.Policy 1 2 × SPP.Policy 1 2 × Bool) :=
+    [(guarded.star, .union .id guarded, true),
+     (.seq (.completeTest input) (setBit 1), guarded, true),
+     (.seq (setBit 0) (setBit 1), setBit 1, true),
+     (guarded, setBit 1, false),
+     (.star (.star guarded), guarded, false)]
+  for (p,q,expected) in cases do
+    unless SPP.check p q == expected &&
+        symbolicCheck (embed p) (embed q) == expected &&
+        regionCheck (embed p) (embed q) == expected &&
+        check (embed p) (embed q) == expected do
+      throw (IO.userError "symbolic Full, reference Full, and SPP verdicts disagree")
+  IO.println "The full checkers agree with SPP on embedded dup-free policies"
+
+#eval do
+  let capture0 : SymTiny := .seq (.seq (embed (setBit 0)) .dup) (embed (setBit 1))
+  let capture1 : SymTiny := .seq (embed (setBit 1)) .dup
+  let star : SymTiny := .star .dup
+  let cases : List (SymTiny × SymTiny × Bool) :=
+    [(capture0, capture1, false),
+     (.seq (embed (atBit 0)) .dup, .seq .dup (embed (atBit 0)), true),
+     (.seq (embed ((setBit 1).seq (atBit 0))) .dup, .drop, true),
+     (star, .union .id (.seq .dup star), true),
+     (.star (.union .dup .id), star, true),
+     (.seq star star, star, true),
+     (star, .union .id (.seq .dup (.union .id (.seq .dup .dup))), false)]
+  for (p,q,expected) in cases do
+    unless symbolicCheck p q == expected && regionCheck p q == expected && check p q == expected do
+      throw (IO.userError "symbolic and reference history verdicts disagree")
+  IO.println "The full checkers agree on snapshots and unbounded star"
+
+#guard symbolicCheck (.dup : SPPProgram 1 0) .drop
+#guard !symbolicCheck (.dup : SPPProgram 0 2) .id
+#print axioms symbolicCheck_eq_check
+#print axioms symbolicCheck_embed
+#print axioms regionCheck_eq_check
+
+-- Merging snapshots across distinct inputs would incorrectly equate these.
+private def recordBit (flip : Bool) : SymTiny :=
+  .union (.seq (embed (atBit 0)) (.seq (embed (setBit (if flip then 1 else 0))) .dup))
+    (.seq (embed (atBit 1)) (.seq (embed (setBit (if flip then 0 else 1))) .dup))
+
+#guard !regionCheck (recordBit false) (recordBit true)
+
+-- An overlapping snapshot must reach the union of both continuations.
+#guard regionCheck
+  (.seq .dup (.union (embed (setBit 0)) (embed (setBit 1))))
+  (.union (.seq .dup (embed (setBit 0))) (.seq .dup (embed (setBit 1))))
+
+-- The single-SPP path handles a silent star before the only snapshot.
+private def silentBody : SPP.Policy 1 2 := .seq (atBit 0) (setBit 1)
+
+#guard (terminalSnapshotCheck
+  (.seq (embed (.star silentBody)) .dup)
+  (.seq (embed (.union .id silentBody)) .dup)).isSome
+#guard regionCheck
+  (.seq (embed (.star silentBody)) .dup)
+  (.seq (embed (.union .id silentBody)) .dup)
+#guard !(terminalSnapshotCheck (.seq .dup .dup : SymTiny) .dup).isSome
+
+-- Matrix squaring is selected for a loop with no new structural pairs.
+-- The chain would add a non-identity pair on its first square.
+#guard prefersSilentSquaring (control (.star (embed (setBit 1)) : SymTiny))
+#guard !prefersSilentSquaring
+  (control (.seq (embed (atBit 0)) (.seq (embed (setBit 1)) .dup) : SymTiny))
+#guard regionCheck
+  (.star (embed (setBit 1)))
+  (.union .id (embed (setBit 1)))
+
+#guard regionCheck (.dup : SPPProgram 1 0) .drop
+#guard !regionCheck (.dup : SPPProgram 0 0) .id
+
 end DyNetKAT.NetKAT.Full
