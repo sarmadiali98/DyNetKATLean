@@ -1,3 +1,5 @@
+import NetKATLean.Core.SPPTheory
+import NetKATLean.Core.FieldDD
 import NetKATLean.Core.HistoryEvaluator
 import NetKATLean.Core.KATLean
 import NetKATLean.Core.NativeEquations

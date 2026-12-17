@@ -97,9 +97,14 @@ example [DiagramLayout large] :
 example [DiagramLayout large] : NetKAT.Derives forward (normalize forward) :=
   normalize_derives forward
 
--- Construct a diagram layout on the full switch domain without building a
--- packet table. The size is three banks of local field values.
-#guard netkatNativeEquivFinite (NetKAT.drop : NetKAT large) .drop
+-- Construct the full layout and check its three banks directly.
+#guard large.diagramLayouts.liftOn (fun d => d.layout.width) (by
+  intro left right
+  simpa using Fintype.card_congr (left.layout.index.symm.trans right.layout.index)) ==
+    3 * (1344 + 8 + 2)
+
+example : netkatNativeEquivFinite (NetKAT.drop : NetKAT large) .drop = true :=
+  (netkatNativeEquivFinite_correct _ _).mpr (fun _ _ => Iff.rfl)
 
 private def SmallValue : Bool → Type
   | false => Bool

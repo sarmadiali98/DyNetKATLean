@@ -1,0 +1,566 @@
+import NetKATLean.Core.FieldDD
+
+namespace DyNetKAT.NetKAT.SPP
+open FieldDD (Pkt schema)
+variable {n k d : Nat}
+
+-- A single traversal avoids rebuilding the bounded universal quantifier
+-- at every cache comparison on a large field.
+local instance (priority := high) fastAll (P : Fin n → Prop) [DecidablePred P] :
+    Decidable (∀ i, P i) :=
+  decidable_of_iff ((List.finRange n).all (fun i => decide (P i)) = true) (by simp)
+
+mutual
+inductive D (n : Nat) : Nat → Type
+  | leaf (b : Bool) : D n 0
+  | node {k} (fingerprint : UInt64) (child : Fin n → Row n k) : D n (k+1)
+
+inductive Row (n : Nat) : Nat → Type
+  | nil {k} : Row n k
+  | cons {k} (j : Fin n) (t : D n k) (l : Row n k) : Row n k
+end
+
+def req (e : DecidableEq (D n k)) : DecidableEq (Row n k)
+  | .nil,.nil => isTrue rfl
+  | .nil,.cons .. => isFalse (by simp)
+  | .cons ..,.nil => isFalse (by simp)
+  | .cons i a l,.cons j b r =>
+    letI := e
+    letI : Decidable (l = r) := req e l r
+    decidable_of_iff (i = j ∧ a = b ∧ l = r) (by simp)
+
+def fingerprint : D n k → UInt64
+  | .leaf b => hash b
+  | .node h _ => h
+instance : Hashable (D n k) := ⟨fingerprint⟩
+
+def deq : (k : Nat) → DecidableEq (D n k)
+  | 0, .leaf a, .leaf b => decidable_of_iff (a = b) (by simp)
+  | k+1, .node a f, .node b g => 
+    letI : DecidableEq (D n k) := fun x y => withPtrEqDecEq x y fun _ => deq k x y
+    letI : DecidableEq (Row n k) := req inferInstance
+    decidable_of_iff (a = b ∧ ∀ i, f i = g i) (by simp [funext_iff])
+
+instance : DecidableEq (D n k) := fun x y => withPtrEqDecEq x y fun _ => deq k x y
+
+
+def zero : (k : Nat) → D n k
+  | 0 => .leaf false
+  | _+1 => .node 0 (fun _ => .nil)
+
+def get (j : Fin n) : Row n k → D n k
+  | .nil => zero k
+  | .cons i t xs => if j = i then t else get j xs
+
+def eval : (k : Nat) → D n k → Pkt k n → Pkt k n → Prop
+  | 0, .leaf b, _, _ => b = true
+  | k+1, .node _ f, x, y => eval k (get (y 0) (f (x 0))) (Fin.tail x) (Fin.tail y)
+
+@[simp] theorem eval_zero (x y : Pkt k n) : ¬ eval k (zero k) x y := by
+  induction k with
+  | zero => simp [zero, eval]
+  | succ k ih => rw [zero,eval,get]; apply ih
+
+def keys : Row n k → List (Fin n)
+  | .nil => []
+  | .cons i _ l => i :: keys l
+
+def hashRow (h : UInt64) : Row n k → UInt64
+  | .nil => h
+  | .cons i t l => hashRow (mixHash h (hash (i,t))) l
+
+theorem present {l : Row n k} {j : Fin n} {x y : Pkt k n}
+    (h : eval k (get j l) x y) : j ∈ keys l := by
+  cases l with
+  | nil => simp [get] at h
+  | cons i t l =>
+    rw [get] at h
+    split at h
+    · subst j; simp [keys]
+    · exact List.mem_cons_of_mem _ (present h)
+termination_by l
+
+abbrev R (k n : Nat) := Pkt k n → Pkt k n → Prop
+
+def same : (k : Nat) → D n k → D n k → Bool
+  | 0, .leaf a, .leaf b => a == b
+  | k+1, x@(.node _ f), y@(.node _ g) =>
+    if x = y then true else decide (∀ i j, same k (get j (f i)) (get j (g i)) = true)
+
+theorem same_iff (a b : D n k) : same k a b = true ↔ eval k a = eval k b := by
+  induction k with
+  | zero => cases a; cases b; simp [same, funext_iff, eval]
+  | succ k ih =>
+    cases a with | node _ f =>
+    cases b with | node _ g =>
+    rw [same]
+    split
+    · rename_i h; rw [h]; simp
+    simp only [decide_eq_true_eq, ih]
+    constructor
+    · intro h
+      funext x y
+      rw [eval, eval, h]
+    · intro h i j
+      funext x y
+      simpa [eval] using congrFun (congrFun h (Fin.cons i x)) (Fin.cons j y)
+
+structure Key (n : Nat) where
+  k : Nat
+  mul : Bool
+  a : D n k
+  b : D n k
+  deriving DecidableEq
+
+instance : Hashable (Key n) where
+  hash p := hash (p.k,p.mul,hash p.a,hash p.b)
+
+def op (mul : Bool) (a b : R k n) : R k n :=
+  if mul then fun x y => ∃ z, a x z ∧ b z y else fun x y => a x y ∨ b x y
+
+abbrev Cert (r : R k n) := {t : D n k // eval k t = r}
+local instance : Hashable (Σ k, D n k) := ⟨fun p => hash (p.1,hash p.2)⟩
+structure Arena (n : Nat) where
+  cache : Std.DHashMap (Key n) (fun p => Cert (op p.mul (eval p.k p.a) (eval p.k p.b))) := {}
+  pool : Std.DHashMap (Σ k, D n k) (fun p => {a : D n p.1 // a = p.2}) := {}
+
+abbrev M (n : Nat) := StateM (Arena n)
+
+def intern (a : D n k) : M n {b // b = a} := fun s =>
+  match s.pool.get? ⟨k,a⟩ with
+  | some b => (b,s)
+  | none => (⟨a,rfl⟩,{s with pool := s.pool.insert ⟨k,a⟩ ⟨a,rfl⟩})
+
+-- Tabulation with an erased pointwise invariant.
+def table {α : Type} {P : Fin n → α → Prop}
+    (f : ∀ i, M n {x // P i x}) : M n (∀ i, {x // P i x}) := do
+  let rec go : (m : Nat) → m ≤ n → M n {a : Array α // a.size = m ∧
+      ∀ (i : Fin n) (h : i.val < a.size), P i a[i.val]}
+    | 0, _ => pure ⟨#[],by simp⟩
+    | m+1, h => do
+      let a ← go m (by omega)
+      let x ← f ⟨m,h⟩
+      return ⟨a.val.push x.val,by
+        obtain ⟨hs,hp⟩ := a.property
+        refine ⟨by simp [hs],?_⟩
+        intro i hi
+        rw [Array.getElem_push]
+        split
+        · apply hp
+        · simp only [Array.size_push] at hi
+          have e : i = ⟨m,h⟩ := Fin.ext (by simp; omega)
+          rw [e]; exact x.property⟩
+  let a ← go n le_rfl
+  return fun i => ⟨a.val[i.val]'(by rw [a.property.1]; exact i.isLt),a.property.2 i (by rw [a.property.1]; exact i.isLt)⟩
+
+-- Compress identical default rows and repeated identity continuations.
+-- These are extensional equalities, independent of hash collisions.
+def compact (f : Fin n → Row n k) : {g : Fin n → Row n k // g = f} :=
+  letI : DecidableEq (Row n k) := req inferInstance
+  if h : 0 < n then
+    let first := f ⟨0,h⟩
+    if eq : ∀ i, first = f i then ⟨fun _ => first,funext eq⟩
+    else match first with
+      | .cons _ a .nil =>
+        if e : ∀ i, Row.cons i a .nil = f i then
+          ⟨fun i => .cons i a .nil,funext e⟩
+        else ⟨f,rfl⟩
+      | _ => ⟨f,rfl⟩
+  else ⟨f,rfl⟩
+
+def make (f : Fin n → Row n k) : M n {t : D n (k+1) //
+    ∀ x y, eval (k+1) t x y ↔ eval k (get (y 0) (f (x 0))) (Fin.tail x) (Fin.tail y)} := do
+  let rows := Array.ofFn f
+  let g : Fin n → Row n k := fun i => rows[i.val]'(by simp [rows])
+  have eg : g = f := by funext i; simp [g,rows]
+  let h := rows.foldl (fun h row =>
+    match row with
+    | .nil => h * 16777619
+    | _ => hashRow h row) 0
+  let c := compact g
+  let t ← intern (D.node h c.val)
+  return ⟨t.val,by rw [t.property,c.property,eg]; intros; rfl⟩
+
+def sparse (r : Fin n → R k n) (f : ∀ j, M n (Cert (r j))) :
+    (js : List (Fin n)) → M n {l : Row n k // ∀ j x y,
+      eval k (get j l) x y ↔ j ∈ js ∧ r j x y}
+  | [] => pure ⟨.nil,by simp [get]⟩
+  | i::is => do
+    let t ← f i
+    let tail ← sparse r f is
+    if e : t.val = zero k then
+      return ⟨tail.val,by
+        intro j x y; rw [tail.property]
+        by_cases h : j = i
+        · subst j; rw [← t.property,e]; simp
+        · simp [h]⟩
+    else
+      return ⟨.cons i t.val tail.val,by
+        intro j x y; by_cases h : j = i
+        · subst j; simp [get,t.property]
+        · simp [get,h,tail.property]⟩
+
+def build {α : Type} [DecidableEq α] (r : R (k+1) n) (key : Fin n → α)
+    (uniform : ∀ i u, key i = key u → ∀ (x : Pkt k n) y,
+      r (Fin.cons i x) y ↔ r (Fin.cons u x) y)
+    (support : Fin n → List (Fin n))
+    (ok : ∀ (i j : Fin n) (x y : Pkt k n), r (Fin.cons i x) (Fin.cons j y) → j ∈ support i)
+    (f : ∀ i j : Fin n, M n (Cert (fun x y : Pkt k n => r (Fin.cons i x) (Fin.cons j y)))) :
+    M n (Cert r) := do
+  let P := fun i (row : Row n k) => ∀ j x y,
+    eval k (get j row) x y ↔ r (Fin.cons i x) (Fin.cons j y)
+  let mk : ∀ i, M n {row // P i row} := fun i => do
+      let row ← sparse (fun j x y => r (Fin.cons i x) (Fin.cons j y)) (f i)
+        ((support i).dedup.mergeSort (fun a b => a ≤ b))
+      return ⟨row.val,by
+        intro j x y; rw [row.property]
+        simp only [List.mem_mergeSort,List.mem_dedup]
+        exact and_iff_right_of_imp (ok i j x y)⟩
+  let rows ← (show M n (∀ i, {row // P i row}) from do
+    if hn : 0 < n then
+      let u : Fin n := ⟨0,hn⟩
+      if h : ∀ i, key i = key u then
+        let defaultRow ← mk u
+        return fun i => ⟨defaultRow.val,by
+          intro j x y
+          exact (defaultRow.property j x y).trans (uniform i u (h i) x _).symm⟩
+    table mk)
+  let t ← make (fun i => (rows i).val)
+  return ⟨t.val, by
+    funext x y; apply propext
+    rw [t.property, (rows _).property]; simp⟩
+
+def memo (m : Bool) (a b : D n k)
+    (run : Unit → M n (Cert (op m (eval k a) (eval k b)))) :
+    M n (Cert (op m (eval k a) (eval k b))) := fun s =>
+  let key : Key n := ⟨k,m,a,b⟩
+  match s.cache.get? key with
+  | some v => (v,s)
+  | none =>
+    let (v,s) := run () s
+    (v,{s with cache := s.cache.insert key v})
+
+def empty (n k : Nat) : Cert (fun _ _ : Pkt k n => False) :=
+  ⟨zero k,by funext x y; simp⟩
+
+def ident (n : Nat) : (k : Nat) → M n (Cert (fun x y : Pkt k n => x = y))
+  | 0 => pure ⟨.leaf true,by funext x y; simp [eval,Subsingleton.elim x y]⟩
+  | k+1 => do
+    let a ← ident n k
+    let t ← make (fun i => .cons i a.val .nil)
+    return ⟨t.val,by
+      funext x y; apply propext; rw [t.property,get]; split
+      · rename_i h
+        rw [a.property]
+        exact ⟨fun e => by
+          simpa using congrArg₂ (fun u v => Fin.cons u v : Fin n → Pkt k n → Pkt (k+1) n) h.symm e,
+          fun e => by rw [e]⟩
+      · rename_i h
+        rw [get]; simp; exact fun e => h (congrFun e.symm 0)⟩
+
+def cached (m : Bool) (a b : D n k)
+    (run : Unit → M n (Cert (op m (eval k a) (eval k b)))) :
+    M n (Cert (op m (eval k a) (eval k b))) := do
+  if ha : a = zero k then
+    return ⟨if m then a else b, by
+      rw [ha]; funext x y; cases m <;> simp [op]⟩
+  else if hb : b = zero k then
+    return ⟨if m then b else a, by
+      rw [hb]; funext x y; cases m <;> simp [op]⟩
+  else if e : m = false ∧ a = b then
+    return ⟨a,by rw [e.1,e.2]; funext x y; simp [op]⟩
+  else memo m a b run
+
+def plus : (k : Nat) → (a b : D n k) → M n (Cert (op false (eval k a) (eval k b)))
+  | 0, .leaf a, .leaf b => pure ⟨.leaf (a || b),by funext x y; simp [op,eval]⟩
+  | k+1, a, b => cached false a b fun _ =>
+    match a, b with
+    | .node _ f, .node _ g =>
+      letI : DecidableEq (Row n k) := req inferInstance
+      build _ (fun i => (f i,g i)) (by
+        intro i u e x y
+        obtain ⟨h,l⟩ := Prod.mk.inj e
+        simp [op,eval,h,l]) (fun i => keys (f i) ++ keys (g i)) (by
+        intro i j x y h
+        simp [op,eval] at h
+        exact List.mem_append.mpr (h.imp present present)) fun i j => do
+        let t ← plus k (get j (f i)) (get j (g i))
+        return ⟨t.val,by rw [t.property]; funext x y; simp [op,eval]⟩
+
+def sumMid (a b : Fin n → D n k)
+    (prod : (x y : D n k) → M n (Cert (op true (eval k x) (eval k y)))) :
+    (is : List (Fin n)) → M n (Cert (fun x y : Pkt k n =>
+      ∃ i ∈ is, ∃ z, eval k (a i) x z ∧ eval k (b i) z y))
+  | [] => pure ⟨(empty n k).val,by rw [(empty n k).property]; simp⟩
+  | [i] => do
+    let p ← prod (a i) (b i)
+    return ⟨p.val,by rw [p.property]; funext x y; simp [op]⟩
+  | i::is => do
+    let p ← prod (a i) (b i)
+    let q ← sumMid a b prod is
+    let t ← plus k p.val q.val
+    return ⟨t.val,by rw [t.property,p.property,q.property]; funext x y; simp [op]⟩
+
+def times : (k : Nat) → (a b : D n k) → M n (Cert (op true (eval k a) (eval k b)))
+  | 0, .leaf a, .leaf b => pure ⟨.leaf (a && b),by funext x y; simp [op,eval]⟩
+  | k+1, a, b => cached true a b fun _ =>
+    match a, b with
+    | .node _ f, .node _ g =>
+      letI : DecidableEq (Row n k) := req inferInstance
+      build _ f (by
+        intro i u e x y
+        simp [op,eval,e]) (fun i => (keys (f i)).flatMap fun u => keys (g u)) (by
+        intro i j x y h
+        simp [op,eval] at h
+        obtain ⟨z,l,r⟩ := h
+        exact List.mem_flatMap.mpr ⟨z 0,present l,present r⟩) fun i j => do
+        let t ← sumMid (fun u => get u (f i)) (fun u => get j (g u)) (times k) (keys (f i))
+        return ⟨t.val,by
+          rw [t.property]; funext x y; apply propext
+          simp only [op,if_true,eval,Fin.cons_zero,Fin.tail_cons,true_and]
+          constructor
+          · rintro ⟨u,_,z,ha,hb⟩
+            exact ⟨Fin.cons u z,by simpa using ha,by simpa using hb⟩
+          · rintro ⟨z,ha,hb⟩
+            exact ⟨z 0,present ha,Fin.tail z,ha,hb⟩⟩
+
+private theorem trans {α : Type} {r : α → α → Prop} {x y z : α}
+    (a : StarClosure r x y) (b : StarClosure r y z) : StarClosure r x z := by
+  induction a with
+  | refl => exact b
+  | step h _ ih => exact .step h (ih b)
+
+abbrev Policy (d n : Nat) := NetKAT (schema d n)
+def Sound (p : Policy d n) (a : D n d) :=
+  ∀ x y, eval d a x y → StarClosure (Semantics p) x y
+def Covers (p : Policy d n) (a : D n d) (m : Nat) :=
+  ∀ x y, ReachableWithin p m x y → eval d a x y
+
+-- Reflexive repeated squaring. Every strict step includes at least one
+-- more path length. Finite reachability gives a total recursion bound.
+def close (p : Policy d n) : (fuel m : Nat) → (a : D n d) →
+    Fintype.card (Pkt d n) = m + fuel → Sound p a → Covers p a m →
+    (∀ x y, Semantics p x y → eval d a x y) →
+    (∀ x, eval d a x x) → M n (Cert (Semantics (.star p)))
+  | 0,m,a,bound,hs,hc,_,_ => pure ⟨a,by
+      funext x y; apply propext
+      refine ⟨hs x y,fun h => hc x y ?_⟩
+      rw [semantics_star_iff_reachableWithin,reachableWithin_iff_at_card] at h
+      change ReachableWithin p (Fintype.card (Pkt d n)) x y at h
+      rwa [bound] at h⟩
+  | fuel+1,m,a,bound,hs,hc,hp,hr => do
+    let t ← times d a a
+    have ht : ∀ x y, eval d t.val x y ↔ ∃ z, eval d a x z ∧ eval d a z y := by
+      rw [t.property]; intros; rfl
+    if e : a = t.val then
+      return ⟨a,by
+        funext x y; apply propext; refine ⟨hs x y,?_⟩
+        change StarClosure (Semantics p) x y → _
+        intro h; induction h with
+        | refl => apply hr
+        | step h _ ih =>
+          rw [← e] at ht
+          exact (ht _ _).mpr ⟨_,hp _ _ h,ih⟩⟩
+    else
+      close p fuel (m+1) t.val (by omega)
+        (by intro x y h; obtain ⟨z,l,r⟩ := (ht x y).mp h
+            exact trans (hs x z l) (hs z y r))
+        (by intro x y h; apply (ht x y).mpr
+            rcases (reachableWithin_succ_iff p m x y).mp h with h|⟨z,l,r⟩
+            · exact ⟨y,hc x y h,hr y⟩
+            · exact ⟨z,hc x z l,hp z y r⟩)
+        (fun x y h => (ht x y).mpr ⟨y,hp x y h,hr y⟩)
+        (fun x => (ht x x).mpr ⟨x,hr x,hr x⟩)
+
+def star (p : Policy d n) (a : Cert (Semantics p)) : M n (Cert (Semantics (.star p))) := do
+  let idn ← ident n d
+  let t ← plus d idn.val a.val
+  have ht : ∀ x y, eval d t.val x y ↔ x = y ∨ Semantics p x y := by
+    rw [t.property,a.property,idn.property]; intros; rfl
+  close p (n^d) 0 t.val (by simp [Pkt,Fintype.card_fun])
+    (by intro x y h; rcases (ht x y).mp h with rfl|h
+        · exact .refl _
+        · exact .step h (.refl _))
+    (fun x y h => (ht x y).mpr (.inl ((reachableWithin_zero_iff p x y).mp h).symm))
+    (fun x y h => (ht x y).mpr (.inr h))
+    (fun x => (ht x x).mpr (.inl rfl))
+
+-- Atomic programs have at most one output value per input field.
+def atom : (k : Nat) → (r : Fin k → Fin n → Fin n → Bool) →
+    (out : Fin k → Fin n → Fin n) → (∀ i x y, r i x y = true → y = out i x) →
+    M n (Cert (fun x y : Pkt k n => ∀ i, r i (x i) (y i) = true))
+  | 0, _, _, _ => pure ⟨.leaf true,by funext x y; simp [eval]⟩
+  | k+1, r, out, ok => do
+    let t ← atom k (fun i => r i.succ) (fun i => out i.succ) (fun i => ok i.succ)
+    let a ← make fun i => if r 0 i (out 0 i) then Row.cons (out 0 i) t.val .nil else .nil
+    return ⟨a.val,by
+      funext x y; apply propext; rw [a.property,Fin.forall_fin_succ]
+      by_cases e : y 0 = out 0 (x 0)
+      · simp only [e]; split <;> rename_i h <;> simp [get,t.property,h,Fin.tail]
+      · have h := mt (ok 0 (x 0) (y 0)) e
+        split <;> simp [get,e,h]⟩
+
+abbrev testR (p : Predicate (schema d n)) (b : Bool) : R d n :=
+  fun x y => p.eval x = b ∧ x = y
+
+def combine {p q : Predicate (schema d n)} (b m : Bool)
+    (a : Cert (testR p b)) (c : Cert (testR q b)) :
+    M n (Cert (op m (testR p b) (testR q b))) := do
+  if h : m then
+    let t ← times d a.val c.val
+    return ⟨t.val,by rw [t.property,a.property,c.property,h]⟩
+  else
+    let t ← plus d a.val c.val
+    return ⟨t.val,by rw [t.property,a.property,c.property,Bool.eq_false_iff.mpr h]⟩
+
+def guard : (p : Predicate (schema d n)) → (b : Bool) → M n (Cert (testR p b))
+  | .pFalse, b => if h : b = false then
+      do
+        let idn ← ident n d
+        return ⟨idn.val,by rw [idn.property]; funext x y; simp [testR,Predicate.eval,h]⟩
+    else pure ⟨(empty n d).val,by rw [(empty n d).property]; funext x y; simp [testR,Predicate.eval,Ne.symm h]⟩
+  | .pTrue, b => if h : b = true then
+      do
+        let idn ← ident n d
+        return ⟨idn.val,by rw [idn.property]; funext x y; simp [testR,Predicate.eval,h]⟩
+    else pure ⟨(empty n d).val,by rw [(empty n d).property]; funext x y; simp [testR,Predicate.eval,Ne.symm h]⟩
+  | .pFieldEq ⟨f,v⟩, b => do
+    let t ← atom (n:=n) d (fun i x y => decide (x = y ∧ (i = f → decide (x = v) = b)))
+      (fun _ x => x) (by intro i x y h; exact (of_decide_eq_true h).1.symm)
+    return ⟨t.val,by
+      rw [t.property]; funext x y; apply propext
+      simp only [decide_eq_true_eq, testR,Predicate.eval]
+      constructor
+      · intro h; exact ⟨(h f).2 rfl,funext fun i => (h i).1⟩
+      · rintro ⟨h,rfl⟩ i; exact ⟨rfl,by rintro rfl; exact h⟩⟩
+  | .pNot p, b => do
+    let t ← guard p (!b)
+    return ⟨t.val,by rw [t.property]; funext x y; cases b <;> simp [testR,Predicate.eval]⟩
+  | .pAnd p q, b => do
+    let a ← guard p b
+    let c ← guard q b
+    let t ← combine b b a c
+    return ⟨t.val,by
+      rw [t.property]; funext x y; cases b <;>
+        simp [testR,op,Predicate.eval,or_and_right,and_assoc]; cases hp : p.eval x <;> simp_all⟩
+  | .pOr p q, b => do
+    let a ← guard p b
+    let c ← guard q b
+    let t ← combine b (!b) a c
+    return ⟨t.val,by
+      rw [t.property]; funext x y; cases b <;>
+        simp [testR,op,Predicate.eval,or_and_right,and_assoc]⟩
+
+-- Propagate only packets admitted by the prefix of p ; q*.
+def reachR (p q : Policy d n) (m : Nat) : R d n :=
+  fun x y => ∃ z, Semantics p x z ∧ ReachableWithin q m z y
+
+theorem reach_succ (p q : Policy d n) (m : Nat) :
+    reachR p q (m+1) = op false (reachR p q m) (op true (reachR p q m) (Semantics q)) := by
+  funext x y; apply propext
+  simp only [reachR,op,if_true,Bool.false_eq_true,if_false,reachableWithin_succ_iff]
+  constructor
+  · rintro ⟨z,h,hz|⟨w,l,r⟩⟩
+    · exact .inl ⟨z,h,hz⟩
+    · exact .inr ⟨w,⟨z,h,l⟩,r⟩
+  · rintro (⟨z,h,hz⟩|⟨w,⟨z,h,l⟩,r⟩)
+    · exact ⟨z,h,.inl hz⟩
+    · exact ⟨z,h,.inr ⟨w,l,r⟩⟩
+
+theorem stable (p q : Policy d n) (m : Nat)
+    (h : reachR p q m = reachR p q (m+1)) (i : Nat) :
+    reachR p q m = reachR p q (m+i) := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    rw [← Nat.add_assoc,reach_succ,← ih,← reach_succ,h]
+
+def propagate (p q : Policy d n) (b : Cert (Semantics q)) :
+    (fuel m : Nat) → Cert (reachR p q m) → M n (Cert (reachR p q (m+fuel)))
+  | 0,_,a => pure a
+  | fuel+1,m,a => do
+    let u ← times d a.val b.val
+    let v ← plus d a.val u.val
+    have hv : eval d v.val = reachR p q (m+1) := by
+      rw [v.property,u.property,a.property,b.property,reach_succ]
+    if h : a.val = v.val then
+      return ⟨a.val,by
+        rw [a.property]
+        exact stable p q m (by rw [← a.property,h,hv]) _⟩
+    else
+      let t ← propagate p q b fuel (m+1) ⟨v.val,hv⟩
+      return ⟨t.val,by rw [t.property,show m+1+fuel = m+(fuel+1) by omega]⟩
+
+def seqStar (p q : Policy d n) (a : Cert (Semantics p)) (b : Cert (Semantics q)) :
+    M n (Cert (Semantics (.seq p (.star q)))) := do
+  if d ≤ 2 then
+    let t ← propagate p q b (n^d) 0 ⟨a.val,by
+      rw [a.property]; funext x y; simp [reachR,reachableWithin_zero_iff]⟩
+    return ⟨t.val,by
+      rw [t.property,Nat.zero_add]; funext x y; rw [Semantics]
+      apply propext; apply exists_congr; intro z
+      apply and_congr_right; intro _
+      rw [semantics_star_iff_reachableWithin,reachableWithin_iff_at_card]
+      have e : Fintype.card (Pkt d n) = n^d := by simp [Pkt,Fintype.card_fun]
+      rw [← e]; rfl⟩
+  else
+    let c ← star q b
+    let t ← times d a.val c.val
+    return ⟨t.val,by rw [t.property,a.property,c.property]; rfl⟩
+
+def compile : (p : Policy d n) → M n (Cert (Semantics p))
+  | .drop => pure (empty n d)
+  | .id => ident n d
+  | .test p => guard p true
+  | .completeTest a => do
+    let t ← atom (n:=n) d (fun i x y => decide (x = a i ∧ x = y))
+      (fun _ x => x) (by intro i x y h; exact (of_decide_eq_true h).2.symm)
+    return ⟨t.val,by rw [t.property]; funext x y
+                     simp only [Semantics,holdsComplete,decide_eq_true_eq,forall_and]
+                     exact propext ⟨fun h => ⟨fun i => (h.1 i).symm,funext h.2⟩,
+                       fun h => ⟨fun i => (h.1 i).symm,congrFun h.2⟩⟩⟩
+  | .assign1 f v => do
+    let t ← atom (n:=n) d (fun i x y => decide (y = if i = f then v else x))
+      (fun i x => if i = f then v else x) (by intro i x y h; exact of_decide_eq_true h)
+    return ⟨t.val,by
+      rw [t.property]; funext x y
+      change _ = (y = Function.update x f v)
+      simp [funext_iff,Function.update_apply]⟩
+  | .union p q => do
+    let a ← compile p
+    let b ← compile q
+    let t ← plus d a.val b.val
+    return ⟨t.val,by rw [t.property,a.property,b.property]; rfl⟩
+  | .seq p (.star q) => do seqStar p q (← compile p) (← compile q)
+  | .seq p q => do
+    let a ← compile p
+    let b ← compile q
+    let t ← times d a.val b.val
+    return ⟨t.val,by rw [t.property,a.property,b.property]; rfl⟩
+  | .star p => do star p (← compile p)
+
+def compareDD (p q : Policy d n) : Bool :=
+  let (a,s) := compile p {}
+  let (b,_) := compile q s
+  same d a.val b.val
+
+theorem compareDD_correct (p q : Policy d n) :
+    compareDD p q = true ↔ ∀ x y, Semantics p x y ↔ Semantics q x y := by
+  unfold compareDD
+  cases compile p {} with | mk a s =>
+  dsimp only
+  cases compile q s with | mk b _ =>
+  dsimp only
+  rw [same_iff,a.property,b.property]
+  simp [funext_iff]
+
+/-- Use independent writes only as a sufficient certificate. -/
+def check (p q : Policy d n) : Bool :=
+  FieldDD.certified p q || compareDD p q
+
+theorem check_correct (p q : Policy d n) :
+    check p q = true ↔ ∀ x y, Semantics p x y ↔ Semantics q x y := by
+  rw [check,Bool.or_eq_true,compareDD_correct]
+  exact or_iff_right_of_imp (FieldDD.certified_sound p q)
+
+end DyNetKAT.NetKAT.SPP

@@ -23,6 +23,9 @@ jobs:
       - name: Check tracked text
         if: matrix.target == 'integration'
         run: bash scripts/check-em-dashes.sh
+      - name: Audit frozen dup-free benchmark evidence
+        if: matrix.target == 'integration'
+        run: python3 benchmarks/dup-free/audit_frozen.py
       - name: Build locked image
         run: docker build -f docker/Dockerfile --target "${{ matrix.target }}" -t "verify:${{ matrix.target }}" .
       - name: Run verification without network

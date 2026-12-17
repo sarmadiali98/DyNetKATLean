@@ -216,6 +216,104 @@ output guards directly. -/
 def netkatNativeEquiv (p q : NetKAT schema) : Bool :=
   Native.compareOutputGuards (compileSymbolic p) (compileSymbolic q)
 
+/-- Build a per-query table only for assignments present in the syntax. -/
+private def writes {σ : PacketSchema} : NetKAT σ → List (Sigma σ.Value)
+  | .assign1 f a => [⟨f, a⟩]
+  | .union p q | .seq p q => writes p ++ writes q
+  | .star p => writes p
+  | _ => []
+
+-- A data constructor keeps table construction separate from lookup.
+private structure Memo (α β : Type) where
+  get : α → β
+
+private def memo {α β : Type} [DecidableEq α] (f : α → β) : List α → Memo α β
+  | [] => ⟨f⟩
+  | a :: rest =>
+    let value := f a
+    let tail := memo f rest
+    ⟨fun x => if x = a then value else tail.get x⟩
+
+private theorem memo_eq {α β : Type} [DecidableEq α] (f : α → β) (xs : List α) :
+    (memo f xs).get = f := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    funext x
+    simp only [memo, ih]
+    split <;> simp_all
+
+private def writeDiagram (base : schema.Field → diagram.layout.DiagramGuard)
+    (x : Sigma schema.Value) : diagram.layout.DiagramGuard :=
+  conj (base x.1) (diagram.layout.writeValue x.1 x.2)
+
+/-- A leading test only restricts the input bank. It introduces no
+intermediate packet, even when the continuation contains a star. -/
+theorem compile_test_seq (t : Predicate schema) (q : NetKAT schema) :
+    compileSymbolic (.seq (.test t) q) = conj (compilePredicate t) (compileSymbolic q) := by
+  apply (guard_ext _ _).mpr
+  intro v
+  apply Bool.eq_iff_iff.mpr
+  rw [compileSymbolic_correct _ v, eval_conj, Bool.and_eq_true, compileSymbolic_correct q v]
+  simp only [katInterp_correct, Semantics, Predicate.holds]
+  constructor
+  · rintro ⟨p, r, hp, hr, m, ⟨ht, rfl⟩, hq⟩
+    exact ⟨(compilePredicate_correct t v p hp).trans ht, p, r, hp, hr, hq⟩
+  · rintro ⟨ht, p, r, hp, hr, hq⟩
+    rw [compilePredicate_correct t v p hp] at ht
+    exact ⟨p, r, hp, hr, p, ⟨ht, rfl⟩, hq⟩
+
+theorem compile_reach (t : Predicate schema) (q : NetKAT schema) :
+    compileSymbolic (.seq (.test t) (.star q)) =
+      diagram.layout.reach (compileSymbolic (.test t)) (compileSymbolic q) := by
+  apply (guard_ext _ _).mpr
+  intro v
+  apply Bool.eq_iff_iff.mpr
+  rw [compileSymbolic_correct _ v,
+    diagram.layout.reach_correct (compile_test_correct t) (compileSymbolic_correct q) v]
+  rfl
+
+private def sharedCompile (skip : diagram.layout.DiagramGuard)
+    (write : Sigma schema.Value → diagram.layout.DiagramGuard) :
+    NetKAT schema → diagram.layout.DiagramGuard
+  | .drop => falsity
+  | .id => skip
+  | .test p => conj skip (compilePredicate p)
+  | .completeTest α => conj skip (diagram.layout.completeTest α)
+  | .assign1 f a => write ⟨f, a⟩
+  | .union p q => disj (sharedCompile skip write p) (sharedCompile skip write q)
+  | .seq (.test t) (.star body) =>
+    diagram.layout.reach (conj skip (compilePredicate t)) (sharedCompile skip write body)
+  | .seq (.test t) q => conj (compilePredicate t) (sharedCompile skip write q)
+  | .seq p q =>
+    let g := sharedCompile skip write p
+    let h := sharedCompile skip write q
+    if g = falsity ∨ h = falsity then falsity
+    else if g = skip then h
+    else if h = skip then g
+    else diagram.layout.seq g h
+  | .star p => diagram.layout.star (sharedCompile skip write p)
+
+private theorem sharedCompile_eq (p : NetKAT schema) :
+    sharedCompile identityDiagram (writeDiagram diagram.layout.writeBase) p = compileSymbolic p := by
+  fun_induction sharedCompile identityDiagram (writeDiagram diagram.layout.writeBase) p <;>
+    simp_all only [sharedCompile, writeDiagram, compile_test_seq] <;>
+    try rfl
+  case case5 => exact (diagram.layout.assign_factor _ _).symm
+  case case7 t body _ => exact (compile_reach t body).symm.trans (compile_test_seq t (.star body))
+
+/-- Share identity and the compiled updates across both sides of a query. -/
+def sharedEquiv (p q : NetKAT schema) : Bool :=
+  let keys := (writes p ++ writes q).eraseDups
+  let bases := memo diagram.layout.writeBase (keys.map Sigma.fst).eraseDups
+  let table := memo (writeDiagram bases.get) keys
+  let compile := sharedCompile identityDiagram table.get
+  Native.compareOutputGuards (compile p) (compile q)
+
+@[csimp] theorem netkatNativeEquiv_shared : @netkatNativeEquiv = @sharedEquiv := by
+  funext σ layout p q
+  simp only [sharedEquiv, memo_eq, sharedCompile_eq, netkatNativeEquiv]
+
 /-- The specialized executable entry point returns the full native solver's
 answer on the compiled policies. -/
 theorem netkatNativeEquiv_eq_solver (p q : NetKAT schema) :

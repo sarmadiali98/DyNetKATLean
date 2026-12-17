@@ -57,23 +57,63 @@ private theorem bits_finite (n : Nat) : Finite (Fin n → Bool) := by
     refine Fin.cases (congrArg Prod.fst h) (fun j => congrFun (congrArg Prod.snd h) j) i
 
 omit [∀ f, DecidableEq (V f)] in
-private theorem rank_square_lt (g : s.DiagramGuard) (h : s.square g ≠ g) :
-    s.rank (s.square g) < s.rank g := by
+private theorem rank_union_lt (g k : s.DiagramGuard) (h : disj g k ≠ g) :
+    s.rank (disj g k) < s.rank g := by
   letI : Finite s.Bits := bits_finite _
   apply Set.ncard_lt_ncard _ (Set.toFinite _)
   refine ⟨?_, ?_⟩
   · intro v hv
-    change eval (s.square g).1 v = false at hv
+    change eval (disj g k).1 v = false at hv
     change eval g.1 v = false
-    simpa [square] using (Bool.or_eq_false_iff.mp (show
-      (eval g.1 v || eval (s.seq g g).1 v) = false by simpa [square] using hv)).1
+    simpa using (Bool.or_eq_false_iff.mp (show
+      (eval g.1 v || eval k.1 v) = false by simpa using hv)).1
   · intro sub
     apply h
     apply (guard_ext _ _).mpr
     intro v
     cases he : eval g.1 v
     · exact sub he
-    · simp [square, he]
+    · simp [he]
+
+omit [∀ f, DecidableEq (V f)] in
+private theorem rank_square_lt (g : s.DiagramGuard) (h : s.square g ≠ g) :
+    s.rank (s.square g) < s.rank g :=
+  s.rank_union_lt g _ h
+
+/-- Start with the requested inputs and add one hop at a time. The
+unchanged right operand can be renamed once for the whole search. -/
+private def expand (step : s.DiagramGuard → s.DiagramGuard) (g : s.DiagramGuard) :
+    s.DiagramGuard :=
+  let next := disj g (step g)
+  if _h : next = g then g else expand step next
+termination_by s.rank g
+decreasing_by exact s.rank_union_lt g _ _h
+
+def reach (g h : s.DiagramGuard) : s.DiagramGuard :=
+  let right := s.prepareRight h
+  s.expand (fun x => s.seqPrepared x right) g
+
+theorem reach_correct {g h : s.DiagramGuard} {r t : Rel ((f : F) → V f)}
+    (hg : s.Represents g r) (hh : s.Represents h t) :
+    s.Represents (s.reach g h) (r * t∗) := by
+  unfold reach
+  induction g using (measure s.rank).wf.induction generalizing r with
+  | h g ih =>
+    have hn := s.union_correct hg (s.seq_correct hg hh)
+    rw [expand]
+    split
+    · rename_i he
+      have eq : r + r * t = r := s.represents_unique (he ▸ hn) hg
+      have small : r * t∗ ≤ r := mul_kstar_le le_rfl (le_add_self.trans_eq eq)
+      have large : r ≤ r * t∗ := by
+        simpa using mul_le_mul_left' (show (1 : Rel ((f : F) → V f)) ≤ t∗ from one_le_kstar) r
+      rwa [le_antisymm small large]
+    · rename_i he
+      have next := ih _ (s.rank_union_lt g (s.seq g h) he) hn
+      have eq : (r + r * t) * t∗ = r * t∗ := by
+        rw [add_mul, mul_assoc]
+        exact le_antisymm (add_le le_rfl (mul_le_mul_left' mul_kstar_le_kstar r)) le_self_add
+      rwa [eq] at next
 
 private def close (g : s.DiagramGuard) : s.DiagramGuard :=
   let next := s.square g

@@ -1,4 +1,4 @@
-import NetKATLean.PacketAdapter.Guard
+import NetKATLean.PacketAdapter.Product
 import NetKATLean.PacketAdapter.Packet
 
 /-! A symbolic relation uses one-hot field bits in two banks. Composition
@@ -240,6 +240,48 @@ theorem drop_correct : s.Represents falsity (0 : Rel ((f : F) → V f)) := by
 def assign [DecidableEq F] (f : F) (a : V f) : s.DiagramGuard :=
   s.primitive (fun g x y => if h : f = g then decide (h ▸ a = y) else decide (x = y))
 
+/-- All writes to one field have the same input validity check and
+preserve the same untouched fields. Leave just the new output unconstrained. -/
+def writeBase [DecidableEq F] (f : F) : s.DiagramGuard :=
+  every s.fields fun g =>
+    if f = g then some (s.values g) (s.fieldCode 0 g (s.values g))
+    else s.fieldRelation g (fun x y => decide (x = y))
+
+def writeValue (f : F) (a : V f) : s.DiagramGuard :=
+  s.fieldCode 1 f (s.values f) a
+
+theorem assign_factor [DecidableEq F] (f : F) (a : V f) :
+    s.assign f a = conj (s.writeBase f) (s.writeValue f a) := by
+  apply (guard_ext _ _).mpr
+  intro v
+  apply Bool.eq_iff_iff.mpr
+  simp only [assign, primitive, writeBase, writeValue, eval_conj, Bool.and_eq_true,
+    eval_every, fieldCode_correct]
+  constructor
+  · intro h
+    have hf := h f (s.fields_complete f)
+    rw [fieldRelation_correct] at hf
+    obtain ⟨x, y, hx, hy, he⟩ := hf
+    have eq : a = y := by simpa using he
+    subst y
+    refine ⟨?_, hy⟩
+    intro g hg
+    split
+    · subst g
+      rw [eval_some]
+      exact ⟨x, s.values_complete _ _, (s.fieldCode_correct _ _ _ _).mpr hx⟩
+    · rename_i ne
+      simpa only [dif_neg ne] using h g hg
+  · rintro ⟨h, ha⟩ g hg
+    specialize h g hg
+    by_cases eq : f = g
+    · subst g
+      rw [if_pos rfl, eval_some] at h
+      obtain ⟨x, _, hx⟩ := h
+      rw [fieldRelation_correct]
+      exact ⟨x, a, (s.fieldCode_correct _ _ _ _).mp hx, ha, by simp⟩
+    · simpa only [if_neg eq, dif_neg eq] using h
+
 theorem assign_correct [DecidableEq F] (model : PacketModel F V ((f : F) → V f))
     (lookup : ∀ f p, model.lookup f p = p f) (f : F) (a : V f) :
     s.Represents (s.assign f a) (model.assign f a) := by
@@ -326,19 +368,24 @@ private theorem matches_setMiddle (v : s.Bits) (p : (f : F) → V f) :
   rw [s.index.symm_apply_apply]
   rfl
 
-/-- Relational composition by joining at the middle bank and projecting
-that bank out. Projection walks the symbolic diagram. -/
+/-- Prepare the fixed right operand once when iterating the same step. -/
+def prepareRight (h : s.DiagramGuard) : s.DiagramGuard :=
+  Guard.rename h.1 (s.move rightBank)
+
+def seqPrepared (g right : s.DiagramGuard) : s.DiagramGuard :=
+  Guard.product (Guard.rename g.1 (s.move leftBank)).1 right.1 s.middle
+
+/-- Fuse the middle-bank join with existential projection. -/
 def seq (g h : s.DiagramGuard) : s.DiagramGuard :=
-  let join := conj (Guard.rename g.1 (s.move leftBank)) (Guard.rename h.1 (s.move rightBank))
-  Guard.project join.1 s.middle
+  s.seqPrepared g (s.prepareRight h)
 
 theorem seq_correct {g h : s.DiagramGuard} {r t : Rel ((f : F) → V f)}
     (hg : s.Represents g r) (hh : s.Represents h t) :
     s.Represents (s.seq g h) (r * t) := by
   simp only [Represents] at hg hh
   intro v
-  rw [seq, Guard.eval_project]
-  simp only [eval_conj, Bool.and_eq_true, Guard.eval_rename, hg, hh, s.matches_move,
+  rw [seq, seqPrepared, prepareRight, Guard.product_correct, Guard.eval_project]
+  simp only [apply_correct, Bool.and_eq_true, Guard.eval_rename, hg, hh, s.matches_move,
     show leftBank 0 = 0 by rfl, show leftBank 1 = 2 by rfl,
     show rightBank 0 = 2 by rfl, show rightBank 1 = 1 by rfl, Rel.mul_holds]
   constructor

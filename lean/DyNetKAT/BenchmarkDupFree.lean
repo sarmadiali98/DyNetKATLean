@@ -53,7 +53,7 @@ def main (args : List String) : IO Unit := do
     let p ← IO.ofExcept (parsePolicy fields values left)
     let q ← IO.ofExcept (parsePolicy fields values right)
     let start ← IO.monoNanosNow
-    let verdict := netkatNativeEquivFinite p q
+    let verdict := FieldDD.check (d := fields) (n := values) p q
     let stop ← IO.monoNanosNow
     stdout.putStrLn s!"{verdict},{start - parseStart},{stop - start}"
     stdout.flush

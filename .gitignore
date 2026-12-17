@@ -1,5 +1,6 @@
 # Build artifacts
 .lake/
+/output/
 
 # Python
 python/.venv/

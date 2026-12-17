@@ -1,8 +1,18 @@
 # Dup-free NetKAT equivalence
 
+> [Field skipping and default compression](SPP-SKIP.md) covers the latest
+> 357 paired checks with a warmed JVM, including the cost of terminal compression.
+> [The earlier SPP sweep](SPP.md) includes the independent-write ablation.
+
+> [Warmed comparison, published queries and raw evidence](WARMED.md)
+> covers all 32 custom pairs without the historical warmup cutoff.
+
 This experiment compares the standalone NetKATLean and KATch equivalence
-entry points. NetKATLean uses `netkatNativeEquivFinite` over
-`Fin fields → Fin values`. KATch uses the upstream `Bisim.bisim` entry point
+entry points. NetKATLean now uses `FieldDD.check` over
+`Fin fields → Fin values`. It dispatches to the field diagram backend for
+at most 256 possible input packets and to `netkatNativeEquivFinite` otherwise.
+See [field diagram results and proofs](FIELD_DD.md) for the new single-run
+comparison. The archived blocked results used the earlier checker. KATch uses the upstream `Bisim.bisim` entry point
 from the [PLDI 2024 system](https://doi.org/10.1145/3656454).
 The [artifact source](https://github.com/cornell-netlab/KATch/tree/c47e7419c5b78f48361faeeaadfbe56b430eb224)
 is pinned at `c47e7419c5b78f48361faeeaadfbe56b430eb224`, the upstream default
@@ -56,8 +66,8 @@ fails the campaign. A timeout is right-censored at the process deadline.
   before each parse. Its AST construction and hash-consing during parsing
   occur outside the API timer. Upstream AST interning tables can survive
   the cache reset. Both engines rebuild the input AST at every
-  iteration. The Lean API includes its standard finite-schema layout
-  construction. This regime keeps runtime/JIT state across iterations.
+  iteration. The Lean API includes diagram construction and initializes fresh
+  tables on each call. This regime keeps runtime/JIT state across iterations.
 - The API timer starts after construction of the two policy ASTs and ends
   at the Boolean result. It includes symbolic compilation and closure.
   Parsing and API time are retained in separate raw columns. KATch uses
@@ -137,3 +147,37 @@ python3 benchmarks/dup-free/audit.py /tmp/netkat-bench-evidence/campaign
 ```
 
 See [measured results](RESULTS.md) for the performance and completion claims.
+
+## Guarded routed point queries
+
+`guarded_routes.py` generates 27 two-field, dup-free policies. A packet has
+a switch and a class. The policy can write the switch and only tests the
+class. Each topology has an open route and two variants with a single guard
+changed from class 0 to class 1. The ingress rule admits class 0. Changing a
+later rule blocks every packet admitted by ingress, even though the target
+has an incoming rule and the switch graph still has a path to it.
+
+The generator crosses three path lengths (8, 24 and 64 hops) with three
+topologies (chain, additional fan-out and additional fan-in). A concrete
+graph traversal independently checks the projected path and the reachability
+verdict for both classes before serialization.
+
+```sh
+(cd lean && lake build NetKATLean netkat-spp-bench)
+python3 benchmarks/dup-free/spp.py /path/to/KATch output/guarded-run 4 \
+  --suite guarded-routes --rounds 3 --compare-forward --compare-backward
+python3 benchmarks/dup-free/spp_repeated_report.py output/guarded-run
+```
+
+Use a built KATch checkout at the pinned revision and pick an available
+logical CPU. Each measurement uses the pinned core, a warmed persistent
+JVM for KATch, and no time deadline. The existing 357-case suite remains
+available as the default. Use `--suite all` to include both sets.
+
+## Paper artifact baseline
+
+Use the [frozen 384-case comparison](FROZEN.md) for the paper artifact.
+It pins the inputs, expected verdicts, and round orders. The
+[optimization inventory](OPTIMIZATION-INVENTORY.md) distinguishes the
+implemented algorithm families from partial work and separate feature
+goals.

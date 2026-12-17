@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1100" width="1000" height="1100">
+<rect width="100%" height="100%" fill="white"/><g font-family="DejaVu Sans,sans-serif" fill="#142d46">
+<text x="28" y="40" font-size="25" text-anchor="start" font-weight="700">Dup-free equivalence after JVM warmup</text>
+<text x="28" y="68" font-size="16" text-anchor="start" font-weight="400">KATch time / NetKATLean time   ·   dot = median paired ratio   ·   line = range across five blocks</text>
+<text x="260" y="109" font-size="15" text-anchor="start" font-weight="700">← KATch faster</text>
+<text x="890" y="109" font-size="15" text-anchor="end" font-weight="700">NetKATLean faster →</text>
+<path d="M250.0 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="250.0" y="139" font-size="13" text-anchor="middle" font-weight="400">1/1024×</text>
+<path d="M314.4 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="314.4" y="139" font-size="13" text-anchor="middle" font-weight="400">1/256×</text>
+<path d="M378.8 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="378.8" y="139" font-size="13" text-anchor="middle" font-weight="400">1/64×</text>
+<path d="M443.2 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="443.2" y="139" font-size="13" text-anchor="middle" font-weight="400">1/16×</text>
+<path d="M507.6 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="507.6" y="139" font-size="13" text-anchor="middle" font-weight="400">1/4×</text>
+<path d="M572.0 150V1054" stroke="#244660" stroke-width="2"/>
+<text x="572.0" y="139" font-size="13" text-anchor="middle" font-weight="400">1×</text>
+<path d="M636.4 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="636.4" y="139" font-size="13" text-anchor="middle" font-weight="400">4×</text>
+<path d="M700.8 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="700.8" y="139" font-size="13" text-anchor="middle" font-weight="400">16×</text>
+<path d="M765.2 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="765.2" y="139" font-size="13" text-anchor="middle" font-weight="400">64×</text>
+<path d="M829.6 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="829.6" y="139" font-size="13" text-anchor="middle" font-weight="400">256×</text>
+<path d="M894.0 150V1054" stroke="#d8e2e8" stroke-width="1"/>
+<text x="894.0" y="139" font-size="13" text-anchor="middle" font-weight="400">1024×</text>
+<text x="28" y="139" font-size="14" text-anchor="start" font-weight="700">Input pair</text>
+<text x="28" y="172" font-size="14" text-anchor="start" font-weight="400">chain-8-eq</text>
+<path d="M534.2605429257023 167H552.9863941786884" stroke="#ae4920" stroke-width="2"/><circle cx="537.019239080321" cy="167" r="5.2" fill="#ae4920"/>
+<text x="975" y="172" font-size="14" text-anchor="end" font-weight="400">0.471×</text>
+<text x="28" y="200" font-size="14" text-anchor="start" font-weight="400">chain-8-ne</text>
+<path d="M525.9618236273647 195H535.5957289734516" stroke="#ae4920" stroke-width="2"/><circle cx="533.2459456316354" cy="195" r="5.2" fill="#ae4920"/>
+<text x="975" y="200" font-size="14" text-anchor="end" font-weight="400">0.434×</text>
+<text x="28" y="228" font-size="14" text-anchor="start" font-weight="400">chain-16-eq</text>
+<path d="M529.7992816021805 223H540.4837624262468" stroke="#ae4920" stroke-width="2"/><circle cx="535.1576623402699" cy="223" r="5.2" fill="#ae4920"/>
+<text x="975" y="228" font-size="14" text-anchor="end" font-weight="400">0.452×</text>
+<text x="28" y="256" font-size="14" text-anchor="start" font-weight="400">chain-16-ne</text>
+<path d="M531.0270270299475 251H538.272629855443" stroke="#ae4920" stroke-width="2"/><circle cx="535.3773994406229" cy="251" r="5.2" fill="#ae4920"/>
+<text x="975" y="256" font-size="14" text-anchor="end" font-weight="400">0.455×</text>
+<text x="28" y="284" font-size="14" text-anchor="start" font-weight="400">chain-32-eq</text>
+<path d="M538.5462409000122 279H576.7363046292851" stroke="#ae4920" stroke-width="2"/><circle cx="550.4950838335457" cy="279" r="5.2" fill="#ae4920"/>
+<text x="975" y="284" font-size="14" text-anchor="end" font-weight="400">0.629×</text>
+<text x="28" y="312" font-size="14" text-anchor="start" font-weight="400">chain-32-ne</text>
+<path d="M541.4816817518481 307H581.1595303966492" stroke="#ae4920" stroke-width="2"/><circle cx="545.9458661759144" cy="307" r="5.2" fill="#ae4920"/>
+<text x="975" y="312" font-size="14" text-anchor="end" font-weight="400">0.571×</text>
+<text x="28" y="340" font-size="14" text-anchor="start" font-weight="400">chain-64-eq</text>
+<path d="M526.2305892598204 335H562.4859008599882" stroke="#ae4920" stroke-width="2"/><circle cx="557.1516114564496" cy="335" r="5.2" fill="#ae4920"/>
+<text x="975" y="340" font-size="14" text-anchor="end" font-weight="400">0.726×</text>
+<text x="28" y="368" font-size="14" text-anchor="start" font-weight="400">chain-64-ne</text>
+<path d="M531.5234103243279 363H586.9448975251097" stroke="#ae4920" stroke-width="2"/><circle cx="560.4693899396511" cy="363" r="5.2" fill="#ae4920"/>
+<text x="975" y="368" font-size="14" text-anchor="end" font-weight="400">0.78×</text>
+<text x="28" y="396" font-size="14" text-anchor="start" font-weight="400">chain-128-eq</text>
+<path d="M563.0757118929997 391H571.7788466998231" stroke="#ae4920" stroke-width="2"/><circle cx="568.4461891179692" cy="391" r="5.2" fill="#ae4920"/>
+<text x="975" y="396" font-size="14" text-anchor="end" font-weight="400">0.926×</text>
+<text x="28" y="424" font-size="14" text-anchor="start" font-weight="400">chain-128-ne</text>
+<path d="M560.1381312905988 419H575.5063927458806" stroke="#ae4920" stroke-width="2"/><circle cx="567.2724602707931" cy="419" r="5.2" fill="#ae4920"/>
+<text x="975" y="424" font-size="14" text-anchor="end" font-weight="400">0.903×</text>
+<path d="M28 433H976" stroke="#b6c7d3"/>
+<text x="28" y="452" font-size="14" text-anchor="start" font-weight="400">grid-3-eq</text>
+<path d="M521.2656224003183 447H529.6607065475322" stroke="#ae4920" stroke-width="2"/><circle cx="527.851324045607" cy="447" r="5.2" fill="#ae4920"/>
+<text x="975" y="452" font-size="14" text-anchor="end" font-weight="400">0.387×</text>
+<text x="28" y="480" font-size="14" text-anchor="start" font-weight="400">grid-3-ne</text>
+<path d="M522.1934963281448 475H540.7003622686813" stroke="#ae4920" stroke-width="2"/><circle cx="528.8159660729507" cy="475" r="5.2" fill="#ae4920"/>
+<text x="975" y="480" font-size="14" text-anchor="end" font-weight="400">0.395×</text>
+<text x="28" y="508" font-size="14" text-anchor="start" font-weight="400">grid-4-eq</text>
+<path d="M528.1116958406947 503H542.1215863486649" stroke="#ae4920" stroke-width="2"/><circle cx="534.2631226977867" cy="503" r="5.2" fill="#ae4920"/>
+<text x="975" y="508" font-size="14" text-anchor="end" font-weight="400">0.444×</text>
+<text x="28" y="536" font-size="14" text-anchor="start" font-weight="400">grid-4-ne</text>
+<path d="M530.1901080496408 531H555.6852148894772" stroke="#ae4920" stroke-width="2"/><circle cx="533.7754410112012" cy="531" r="5.2" fill="#ae4920"/>
+<text x="975" y="536" font-size="14" text-anchor="end" font-weight="400">0.439×</text>
+<text x="28" y="564" font-size="14" text-anchor="start" font-weight="400">grid-6-eq</text>
+<path d="M544.7833046556409 559H558.2882931988127" stroke="#ae4920" stroke-width="2"/><circle cx="553.5342585173927" cy="559" r="5.2" fill="#ae4920"/>
+<text x="975" y="564" font-size="14" text-anchor="end" font-weight="400">0.672×</text>
+<text x="28" y="592" font-size="14" text-anchor="start" font-weight="400">grid-6-ne</text>
+<path d="M548.6566761031894 587H601.0539092061753" stroke="#ae4920" stroke-width="2"/><circle cx="565.5067921653841" cy="587" r="5.2" fill="#ae4920"/>
+<text x="975" y="592" font-size="14" text-anchor="end" font-weight="400">0.87×</text>
+<text x="28" y="620" font-size="14" text-anchor="start" font-weight="400">grid-8-eq</text>
+<path d="M563.2317445235512 615H580.0166152805685" stroke="#116959" stroke-width="2"/><circle cx="574.127949343183" cy="615" r="5.2" fill="#116959"/>
+<text x="975" y="620" font-size="14" text-anchor="end" font-weight="400">1.05×</text>
+<text x="28" y="648" font-size="14" text-anchor="start" font-weight="400">grid-8-ne</text>
+<path d="M566.0831045468889 643H573.4072576015902" stroke="#ae4920" stroke-width="2"/><circle cx="568.283206000447" cy="643" r="5.2" fill="#ae4920"/>
+<text x="975" y="648" font-size="14" text-anchor="end" font-weight="400">0.923×</text>
+<path d="M28 657H976" stroke="#b6c7d3"/>
+<text x="28" y="676" font-size="14" text-anchor="start" font-weight="400">pipeline-1-eq</text>
+<path d="M524.1205071290275 671H536.6592283252695" stroke="#ae4920" stroke-width="2"/><circle cx="527.7768128106491" cy="671" r="5.2" fill="#ae4920"/>
+<text x="975" y="676" font-size="14" text-anchor="end" font-weight="400">0.386×</text>
+<text x="28" y="704" font-size="14" text-anchor="start" font-weight="400">pipeline-1-ne</text>
+<path d="M514.4572559491452 699H551.6845877203126" stroke="#ae4920" stroke-width="2"/><circle cx="531.4677805402538" cy="699" r="5.2" fill="#ae4920"/>
+<text x="975" y="704" font-size="14" text-anchor="end" font-weight="400">0.418×</text>
+<text x="28" y="732" font-size="14" text-anchor="start" font-weight="400">pipeline-2-eq</text>
+<path d="M448.2380533002345 727H457.06024632003505" stroke="#ae4920" stroke-width="2"/><circle cx="450.0519809803605" cy="727" r="5.2" fill="#ae4920"/>
+<text x="975" y="732" font-size="14" text-anchor="end" font-weight="400">0.0724×</text>
+<text x="28" y="760" font-size="14" text-anchor="start" font-weight="400">pipeline-2-ne</text>
+<path d="M443.4492616995718 755H456.2267036962188" stroke="#ae4920" stroke-width="2"/><circle cx="450.5851981188976" cy="755" r="5.2" fill="#ae4920"/>
+<text x="975" y="760" font-size="14" text-anchor="end" font-weight="400">0.0733×</text>
+<text x="28" y="788" font-size="14" text-anchor="start" font-weight="400">pipeline-3-eq</text>
+<path d="M366.1889337023434 783H393.54766920044983" stroke="#ae4920" stroke-width="2"/><circle cx="373.8247727050733" cy="783" r="5.2" fill="#ae4920"/>
+<text x="975" y="788" font-size="14" text-anchor="end" font-weight="400">0.014×</text>
+<text x="28" y="816" font-size="14" text-anchor="start" font-weight="400">pipeline-3-ne</text>
+<path d="M353.61427536189655 811H368.00679815155956" stroke="#ae4920" stroke-width="2"/><circle cx="355.12494387738184" cy="811" r="5.2" fill="#ae4920"/>
+<text x="975" y="816" font-size="14" text-anchor="end" font-weight="400">0.00939×</text>
+<text x="28" y="844" font-size="14" text-anchor="start" font-weight="400">pipeline-4-eq</text>
+<path d="M278.4935406767986 839H328.05186531037276" stroke="#ae4920" stroke-width="2"/><circle cx="286.68905633860567" cy="839" r="5.2" fill="#ae4920"/>
+<text x="975" y="844" font-size="14" text-anchor="end" font-weight="400">0.00215×</text>
+<text x="28" y="872" font-size="14" text-anchor="start" font-weight="400">pipeline-4-ne</text>
+<path d="M269.79790404635884 867H281.7685538827616" stroke="#ae4920" stroke-width="2"/><circle cx="273.2582919719172" cy="867" r="5.2" fill="#ae4920"/>
+<text x="975" y="872" font-size="14" text-anchor="end" font-weight="400">0.00161×</text>
+<path d="M28 881H976" stroke="#b6c7d3"/>
+<text x="28" y="900" font-size="14" text-anchor="start" font-weight="400">topology-Mren-eq</text>
+<path d="M526.4299221001206 895H533.4205715505536" stroke="#ae4920" stroke-width="2"/><circle cx="526.7718197215748" cy="895" r="5.2" fill="#ae4920"/>
+<text x="975" y="900" font-size="14" text-anchor="end" font-weight="400">0.378×</text>
+<text x="28" y="928" font-size="14" text-anchor="start" font-weight="400">topology-Mren-ne</text>
+<path d="M520.4978623140776 923H538.2238902439897" stroke="#ae4920" stroke-width="2"/><circle cx="523.709015445558" cy="923" r="5.2" fill="#ae4920"/>
+<text x="975" y="928" font-size="14" text-anchor="end" font-weight="400">0.354×</text>
+<text x="28" y="956" font-size="14" text-anchor="start" font-weight="400">topology-Belnet2003-eq</text>
+<path d="M517.5896123263444 951H549.3173140205338" stroke="#ae4920" stroke-width="2"/><circle cx="520.2736580198618" cy="951" r="5.2" fill="#ae4920"/>
+<text x="975" y="956" font-size="14" text-anchor="end" font-weight="400">0.328×</text>
+<text x="28" y="984" font-size="14" text-anchor="start" font-weight="400">topology-Belnet2003-ne</text>
+<path d="M505.9407153630933 979H547.528286866731" stroke="#ae4920" stroke-width="2"/><circle cx="521.879601093562" cy="979" r="5.2" fill="#ae4920"/>
+<text x="975" y="984" font-size="14" text-anchor="end" font-weight="400">0.34×</text>
+<text x="28" y="1012" font-size="14" text-anchor="start" font-weight="400">topology-Cogentco-eq</text>
+<path d="M561.5816749137906 1007H591.6179186086508" stroke="#116959" stroke-width="2"/><circle cx="575.6203140500132" cy="1007" r="5.2" fill="#116959"/>
+<text x="975" y="1012" font-size="14" text-anchor="end" font-weight="400">1.08×</text>
+<text x="28" y="1040" font-size="14" text-anchor="start" font-weight="400">topology-Cogentco-ne</text>
+<path d="M563.2425372062149 1035H583.5509077365485" stroke="#116959" stroke-width="2"/><circle cx="573.1007232990471" cy="1035" r="5.2" fill="#116959"/>
+<text x="975" y="1040" font-size="14" text-anchor="end" font-weight="400">1.02×</text>
+<text x="28" y="1082" font-size="14" text-anchor="start" font-weight="400">Per-block medians of checker calls. Parsing and JVM startup excluded. Custom corpus only.</text>
+</g></svg>

@@ -29,3 +29,11 @@ path = "../packages/DyNetKATLean"
 [[lean_exe]]
 name = "netkat-dup-free-bench"
 root = "DyNetKAT.BenchmarkDupFree"
+
+[[lean_exe]]
+name = "netkat-spp-bench"
+root = "DyNetKAT.BenchmarkSPP"
+
+[[lean_exe]]
+name = "netkat-spp-only"
+root = "DyNetKAT.BenchmarkNoFactoring"

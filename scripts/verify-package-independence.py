@@ -33,7 +33,7 @@ def source_manifest():
                                  "KATLean.Native"} or module.startswith("KATLean.Native.")
         elif owner == "NetKATLean":
             allowed = (module == owner or module in {
-                "NetKATLean.PacketAdapter." + name for name in ("Packet", "Guard", "Symbolic", "Closure")
+                "NetKATLean.PacketAdapter." + name for name in ("Packet", "Guard", "Symbolic", "Closure", "Product")
             } or (module.startswith("NetKATLean.Core.")))
         else:
             allowed = module == owner or module.startswith("DyNetKATLean.Core.")
