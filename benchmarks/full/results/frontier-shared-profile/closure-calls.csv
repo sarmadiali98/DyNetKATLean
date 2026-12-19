@@ -1,0 +1,13 @@
+case,function,total,within_close,direct_from_close
+silent-chain-4,timesWithRoot,81,53,3
+silent-chain-4,joinRow,32,12,0
+silent-chain-4,plusWithRoot,72,21,0
+silent-chain-8,timesWithRoot,358,306,4
+silent-chain-8,joinRow,68,32,0
+silent-chain-8,plusWithRoot,354,179,0
+silent-chain-16,timesWithRoot,2055,1955,5
+silent-chain-16,joinRow,148,80,0
+silent-chain-16,plusWithRoot,2070,1455,0
+silent-chain-missing-16,timesWithRoot,2053,1955,5
+silent-chain-missing-16,joinRow,148,80,0
+silent-chain-missing-16,plusWithRoot,2053,1455,0

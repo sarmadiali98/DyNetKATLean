@@ -1,0 +1,9 @@
+case,build,stacks,checker_stacks,silent_setup,silent_frontier,grouped_exploration,final_union,final_comparison,snapshot_partition,thunk,cache_lookup,thunk_leaf
+upstream-cycle-delete-dup,guarded-ingress,320,305,76,129,126,2,2,33,0,18,0
+upstream-cycle-delete-dup,early-mismatch,320,308,119,139,136,1,2,0,0,15,0
+upstream-e4-vs-e5,guarded-ingress,320,300,89,87,85,3,7,70,0,23,0
+upstream-e4-vs-e5,early-mismatch,320,310,100,88,76,0,5,73,75,32,0
+upstream-e4-vs-e6,guarded-ingress,320,308,114,73,70,5,7,72,0,33,0
+upstream-e4-vs-e6,early-mismatch,320,311,96,98,89,2,5,75,77,28,0
+upstream-small-commute-after-star,guarded-ingress,320,306,34,112,106,2,16,91,0,17,0
+upstream-small-commute-after-star,early-mismatch,320,313,48,109,101,1,6,84,93,22,0

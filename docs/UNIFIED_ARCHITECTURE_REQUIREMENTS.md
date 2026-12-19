@@ -49,10 +49,6 @@ not a mathematical authority:
 The **journal extension** of DyNetKAT (log-based extraction, bounded schedules,
 SDNRacer-specific causality analysis - see `docs/REUSE_AUDIT.md`) is a **separate
 project**. It is **not** consulted for mathematical definitions in this formalization.
-This is stated in `AGENTS.md` (§"Source of truth"):
-> "The journal version (`DyNetKAT_Journal.pdf`) is NOT consulted for the calculus
-> semantics."
-
 This rule exists because the journal extension extends the calculus in directions
 (log traces, bounded scheduling, external system coupling) that are outside the
 scope of the original FoSSaCS 2022 formalization. All definitions, axioms, and
@@ -126,8 +122,6 @@ performance, and performance is not sacrificed for incomplete formalization.
 This policy is reinforced by the following existing documents (preserved, not
 duplicated):
 
-- `AGENTS.md` - §"Source of truth" and §"Non-negotiable principles" establish
-  the paper as authoritative and the journal extension as out of scope.
 - `docs/PAPER_CONFORMANCE.md` - §0 scopes the paper only; the journal extension
   is explicitly excluded (line 8–9).
 - `docs/DESIGN_ALARMS.md` - records all conflicts with modeling decisions;

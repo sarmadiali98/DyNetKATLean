@@ -917,7 +917,7 @@ therefore imports `AST.lean`. This is recorded here because the task is
    `NetKAT/AST.lean` (NetKAT). No dependency on `NetKAT/Semantics.lean` or
    `Config.lean`.
 7. No `sorry`/`axiom`/invented semantics: every constructor and argument type
-   is cited to the paper (§4.4 of `AGENTS.md`: "do not invent semantics").
+   is cited to the paper.
 
 ---
 

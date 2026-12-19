@@ -43,23 +43,35 @@
    could conflate snapshots from different inputs. The executable
    `regionCheck` uses diagrams at input and snapshot boundaries. Its
    concrete interpretation is used in proofs.
-5. **Three exact closure paths.** If both operands factor into a silent
+5. **Exact closure paths.** If both operands factor into a silent
    block followed by one terminal snapshot, compare their compiled SPPs
    directly. The [terminal-snapshot proof](packages/NetKATLean/NetKATLean/Full/TerminalSnapshot.lean)
-   shows that the snapshot records the block's output. Stars there use
-   `SPP.star`. Otherwise choose per operand using the syntactic silent
+   shows that the snapshot records the block's output. In schemas with at
+   most two fields, a star following a trailing field equality or complete
+   packet test uses `SPP.seqStar` to close the compiled ingress relation
+   under the body while retaining each input's reachable outputs. Other
+   stars in this compiler use `SPP.star`. For programs that require the
+   outer region search, choose per operand using the syntactic silent
    graph. Select [matrix squaring](packages/NetKATLean/NetKATLean/Full/SilentSquare.lean)
    for an explicit self-loop where Boolean squaring introduces no new
    control pairs, counting identity edges implicitly. Select grouped
-   frontier closure otherwise. The rule is conservative because packet
-   guards may eliminate structural edges. It requires no timing data.
-6. **Share invariant work.** Prepare silent instructions, graph rows, and
-   either the matrix closure or the frontier control list and bound once
-   per operand. Reuse each residual pair's transition partition and
-   final-packet relations in one plan. The
+   frontier closure otherwise. The frontier keeps one accumulated SPP
+   per visited control. Lean proves that lookup and merging preserve the
+   decoded visited relation and finite saturation. The selection rule is
+   conservative because packet guards may eliminate structural edges.
+   It requires no timing data.
+6. **Share invariant work.** Extract each control's labeled edges once
+   per operand during silent setup. Instruction collection, graph-row
+   compilation, and closure selection use those same certified rows. Prepare either the matrix
+   closure or the frontier control list and bound once per operand.
+   Reuse each residual pair's transition partition and
+   final-packet relations in one plan. The successor partition is computed
+   on demand and memoized. The
    [region search](packages/NetKATLean/NetKATLean/Full/RegionSearch.lean)
-   uses equality-certified cache lookups. The proof is independent of
-   cache hits, timing and the closure choice.
+   uses equality-certified cache lookups and checks final-packet agreement
+   on the current frontier before forcing its successors.
+   `RegionSearch.checkCached_eq` equates this check with checking every
+   obligation of the exhaustive region search.
 
 The proof chain ends in `Full.regionCheck_eq_check` and
 `Full.check_correct`. Verified relation intersection and left difference

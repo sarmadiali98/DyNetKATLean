@@ -363,11 +363,16 @@ theorem symbolicCheck_embed (p q : SPP.Policy d n) :
     simp only [denote_embed_iff, historySemantics_iff_packetSemantics]
     exact and_congr_right' (same x y)
 
-private def silentGraph (compile : Compiler d n) (c : Control (FieldDD.schema d n)) : Store d n :=
-  (controlEdges c).filterMap fun (op,next) =>
+private def compileSilentRow (compile : Compiler d n)
+    (edges : List (Instruction (FieldDD.schema d n) × Control (FieldDD.schema d n))) :
+    Store d n :=
+  edges.filterMap fun (op,next) =>
     match op with
     | .dup => none
     | _ => some (next, (compile op).val)
+
+private def silentGraph (compile : Compiler d n) (c : Control (FieldDD.schema d n)) : Store d n :=
+  compileSilentRow compile (controlEdges c)
 
 private theorem silentGraph_correct (compile : Compiler d n) (c : Control (FieldDD.schema d n))
     (x : FieldDD.Pkt d n) :
@@ -430,13 +435,14 @@ private def applyClosed (controls : List (Control (FieldDD.schema d n)))
   let seeds := (controls.filter fun c => decide (c ∈ cs)).map (·, SPP.unitD (n := n) d)
   groupRelations (RegionSearch.step (SilentSquare.row closure) seeds)
 
-/-- Prefer squaring when the silent graph has an explicit self-loop and Boolean squaring
-introduces no new control pairs. The identity edges are implicit in this
-test. Packet predicates can remove edges, so the test uses a conservative
-structural support. -/
-def prefersSilentSquaring (e : Control (FieldDD.schema d n)) : Bool :=
-  let adjacency := (silentControls e).map fun c =>
-    (c, (controlEdges c).filterMap fun (op, next) =>
+private def collectControlEdges (controls : List (Control (FieldDD.schema d n))) :
+    RegionSearch.Cache (controlEdges (schema := FieldDD.schema d n)) :=
+  controls.map fun c => ⟨c, ⟨controlEdges c, rfl⟩⟩
+
+private def prefersSquaringFrom
+    (rows : RegionSearch.Cache (controlEdges (schema := FieldDD.schema d n))) : Bool :=
+  let adjacency := rows.map fun ⟨c, row⟩ =>
+    (c, row.val.filterMap fun (op, next) =>
       match op with
       | .dup => none
       | _ => some next)
@@ -446,17 +452,81 @@ def prefersSilentSquaring (e : Control (FieldDD.schema d n)) : Bool :=
       next.all fun mid => (outgoing mid).all fun target => decide (target = c ∨ target ∈ next)
   else false
 
+/-- Prefer squaring when the silent graph has an explicit self-loop and Boolean squaring
+introduces no new control pairs. The identity edges are implicit in this
+test. Packet predicates can remove edges, so the test uses a conservative
+structural support. -/
+def prefersSilentSquaring (e : Control (FieldDD.schema d n)) : Bool :=
+  prefersSquaringFrom (collectControlEdges (silentControls e))
+
 private def squareRelationsUsing (e : Control (FieldDD.schema d n))
     (graph : Control (FieldDD.schema d n) → Store d n)
     (cs : Finset (Control (FieldDD.schema d n))) : Store d n :=
   applyClosed (silentControls e)
     (SilentSquare.power groupRelations (squaringRounds e) (baseMatrix (silentControls e) graph)) cs
 
+private def lookupVisited (xs : Store d n) (key : Control (FieldDD.schema d n)) : SPP.D n d :=
+  ((xs.find? fun entry => decide (entry.1 = key)).map Prod.snd).getD (SPP.zero d)
+
+private theorem eval_lookupVisited (anchor : FieldDD.Pkt d n) (xs : Store d n)
+    (unique : (xs.map Prod.fst).Nodup) (key : Control (FieldDD.schema d n)) (y : FieldDD.Pkt d n) :
+    SPP.eval d (lookupVisited xs key) anchor y ↔ (key,y) ∈ RegionSearch.decode anchor xs := by
+  rw [RegionSearch.mem_decode]
+  induction xs with
+  | nil => simp [lookupVisited, SPP.eval_zero]
+  | cons entry rest ih =>
+    obtain ⟨c,t⟩ := entry
+    simp only [List.map_cons, List.nodup_cons] at unique
+    by_cases eq : c = key
+    · subst c
+      simp only [lookupVisited, List.find?_cons, decide_true, if_true, Option.map_some, Option.getD_some]
+      constructor
+      · intro ht
+        exact ⟨t,List.mem_cons_self,ht⟩
+      · rintro ⟨u,hu,ev⟩
+        rcases List.mem_cons.mp hu with same | other
+        · exact (Prod.mk.inj same).2 ▸ ev
+        · exact False.elim (unique.1 (List.mem_map.mpr ⟨_,other,rfl⟩))
+    · simpa [lookupVisited, List.find?_cons, eq, Ne.symm eq] using ih unique.2
+
+private theorem insertDiagram_keys (c : Control (FieldDD.schema d n)) (t : SPP.D n d)
+    (xs : Store d n) :
+    (insertDiagram c t xs).map Prod.fst =
+      if c ∈ xs.map Prod.fst then xs.map Prod.fst else xs.map Prod.fst ++ [c] := by
+  induction xs with
+  | nil => simp [insertDiagram]
+  | cons entry rest ih =>
+    obtain ⟨k,u⟩ := entry
+    by_cases eq : k = c
+    · simp [insertDiagram, eq]
+    · by_cases h : c ∈ rest.map Prod.fst <;>
+        simp [insertDiagram, eq, Ne.symm eq, ih, h]
+
+private theorem mergeSuccessors_unique (xs ys : Store d n) (h : (xs.map Prod.fst).Nodup) :
+    ((mergeSuccessors xs ys).map Prod.fst).Nodup := by
+  induction ys generalizing xs with
+  | nil => exact h
+  | cons entry rest ih =>
+    apply ih
+    rw [insertDiagram_keys]
+    split
+    · exact h
+    · rename_i absent
+      simp [List.nodup_append, h, absent]
+
+private theorem decode_mergeSuccessors (anchor : FieldDD.Pkt d n) (xs ys : Store d n) :
+    RegionSearch.decode anchor (mergeSuccessors xs ys) =
+      RegionSearch.decode anchor xs ∪ RegionSearch.decode anchor ys := by
+  ext ⟨c,y⟩
+  simp only [RegionSearch.mem_decode, Finset.mem_union]
+  rw [← mem_decode, ← mem_decode, ← mem_decode, eval_mergeSuccessors]
+
 private def applyFrontier (controls : List (Control (FieldDD.schema d n))) (fuel : Nat)
     (graph : Control (FieldDD.schema d n) → Store d n)
     (cs : Finset (Control (FieldDD.schema d n))) : Store d n :=
   let seeds := (controls.filter fun c => decide (c ∈ cs)).map (·, SPP.unitD (n := n) d)
-  groupRelations (RegionSearch.exploreGrouped graph groupRelations fuel seeds seeds)
+  RegionSearch.exploreGroupedWith graph groupRelations lookupVisited mergeSuccessors fuel
+    (groupRelations seeds) seeds
 
 private def frontierRelationsUsing (e : Control (FieldDD.schema d n))
     (graph : Control (FieldDD.schema d n) → Store d n)
@@ -469,12 +539,13 @@ def silentRelations (e : Control (FieldDD.schema d n))
   if prefersSilentSquaring e then squareRelationsUsing e (silentGraph compileInstruction) cs
   else frontierRelationsUsing e (silentGraph compileInstruction) cs
 
-/-- Compile the silent control graph once and share it across initial control
-sets. Each lookup is certified equal to compiling the requested graph row. -/
+/-- Share control edges across instruction collection, row compilation, and
+closure selection. Share the compiled graph across initial control sets. -/
 def prepareSilentRelations (e : Control (FieldDD.schema d n)) :
     {f : Finset (Control (FieldDD.schema d n)) → Store d n // f = silentRelations e} :=
   let controls := silentControls e
-  let ops := (controls.flatMap fun c => (controlEdges c).map Prod.fst).dedup
+  let edges := collectControlEdges controls
+  let ops := (edges.flatMap fun entry => entry.2.val.map Prod.fst).dedup
   let base := fun (op : Instruction (FieldDD.schema d n)) => (compileInstruction op).val
   let compiled : RegionSearch.Cache base :=
     ops.filterMap fun op => match op with
@@ -487,13 +558,17 @@ def prepareSilentRelations (e : Control (FieldDD.schema d n)) :
     funext fun op => Subtype.ext (RegionSearch.fetch base op compiled).1.property
   let graph := silentGraph (compileInstruction (d := d) (n := n))
   let table : RegionSearch.Cache graph :=
-    controls.map fun c => ⟨c,⟨silentGraph compile c, by rw [compile_eq]⟩⟩
+    edges.map fun ⟨c, precomputed⟩ =>
+      ⟨c, ⟨compileSilentRow compile precomputed.val, by
+        rw [compile_eq, precomputed.property]
+        rfl⟩⟩
   let row := fun c => (RegionSearch.fetch graph c table).1.val
   have row_eq : row = graph := funext fun c => (RegionSearch.fetch graph c table).1.property
-  if h : prefersSilentSquaring e then
+  if h : prefersSquaringFrom edges then
     let closure := SilentSquare.power groupRelations (squaringRounds e)
-      (baseMatrix (silentControls e) row)
-    ⟨applyClosed (silentControls e) closure, by
+      (baseMatrix controls row)
+    ⟨applyClosed controls closure, by
+      change prefersSilentSquaring e = true at h
       unfold closure
       rw [row_eq]
       funext cs
@@ -502,6 +577,7 @@ def prepareSilentRelations (e : Control (FieldDD.schema d n)) :
   else
     let fuel := (support e).card * n ^ d + 1
     ⟨applyFrontier controls fuel row, by
+      change ¬ prefersSilentSquaring e = true at h
       rw [row_eq]
       funext cs
       unfold silentRelations
@@ -624,8 +700,14 @@ theorem silentRelations_correct (e : Control (FieldDD.schema d n))
     intro config member
     obtain ⟨k,h,rfl⟩ := Finset.mem_image.mp member
     exact (mem_carrier e k x).mpr (hcs h)
-  · unfold frontierRelationsUsing applyFrontier
-    rw [decode_groupRelations, RegionSearch.decode_exploreGrouped _ x _ (decode_groupRelations x)]
+  · simp only [frontierRelationsUsing, applyFrontier]
+    have uniqueSeeds (seeds : Store d n) : ((groupRelations seeds).map Prod.fst).Nodup :=
+      mergeSuccessors_unique [] seeds (by simp)
+    rw [RegionSearch.decode_exploreGroupedWith _ x _ (decode_groupRelations x)
+      _ _ (fun xs => (xs.map Prod.fst).Nodup) (eval_lookupVisited x)
+      mergeSuccessors_unique (decode_mergeSuccessors x) _ _ _
+      (uniqueSeeds _)]
+    rw [decode_groupRelations]
     rw [frontierSaturate_eq _ _ _ _ Finset.Subset.rfl (fun _ hm hn => (hn hm).elim)]
     simp only [silentGraph_correct, decode_silentSeeds e cs hcs]
     have size : (support e).card * n ^ d + 1 = silentFuel e := by

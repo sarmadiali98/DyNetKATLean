@@ -260,14 +260,14 @@ private def search (p q : Ctrl d n) : Obligations d n :=
   RegionSearch.explore (transitions p q) (bound p q) (starts p q) (starts p q)
 
 private structure Plan (d n : Nat) where
-  next : Obligations d n
+  next : Thunk (Obligations d n)
   left : Diagram d n
   right : Diagram d n
 
 private def buildPlan (p q : Ctrl d n) (key : Key d n) : Plan d n :=
   let left := silentRelations p key.1
   let right := silentRelations q key.2
-  ⟨partitionTransitions (dupRelations left) (dupRelations right),
+  ⟨⟨fun _ => partitionTransitions (dupRelations left) (dupRelations right)⟩,
     acceptingRelation left, acceptingRelation right⟩
 
 private def preparePlan (p q : Ctrl d n) : {f : Key d n → Plan d n // f = buildPlan p q} :=
@@ -276,24 +276,13 @@ private def preparePlan (p q : Ctrl d n) : {f : Key d n → Plan d n // f = buil
   ⟨fun key =>
     let l := left.val key.1
     let r := right.val key.2
-    ⟨partitionTransitions (dupRelations l) (dupRelations r),
+    ⟨⟨fun _ => partitionTransitions (dupRelations l) (dupRelations r)⟩,
       acceptingRelation l, acceptingRelation r⟩,
     by rw [left.property, right.property]; rfl⟩
 
-private def cachedSearch (p q : Ctrl d n) (build : Key d n → Plan d n) :
-    Obligations d n × RegionSearch.Cache build :=
-  RegionSearch.exploreCached build Plan.next (bound p q) (starts p q) (starts p q) []
-
-private theorem cachedSearch_eq (p q : Ctrl d n) :
-    (cachedSearch p q (buildPlan p q)).1 = search p q := by
-  rw [cachedSearch, RegionSearch.exploreCached_eq]
-  rfl
-
 private def checkPlan (p q : Ctrl d n) (anchor : Pkt d n) (build : Key d n → Plan d n) : Bool :=
-  let (seen,cache) := cachedSearch p q build
-  seen.all fun (key,seed) =>
-    let plan := (RegionSearch.fetch build key cache).1.val
-    agreesAt anchor seed plan.left plan.right
+  RegionSearch.checkCached build (fun seed plan => agreesAt anchor seed plan.left plan.right)
+    (fun plan => plan.next.get) (bound p q) [] (starts p q) []
 
 private def regionControlCheck (p q : Ctrl d n) (anchor : Pkt d n) : Bool :=
   checkPlan p q anchor (preparePlan p q).val
@@ -301,17 +290,7 @@ private def regionControlCheck (p q : Ctrl d n) (anchor : Pkt d n) : Bool :=
 private theorem regionControlCheck_eq (p q : Ctrl d n) (anchor : Pkt d n) :
     regionControlCheck p q anchor =
       (search p q).all fun (key,seed) => agreesAt anchor seed (endings p key.1) (endings q key.2) := by
-  rw [regionControlCheck, (preparePlan p q).property]
-  let cached := cachedSearch p q (buildPlan p q)
-  change cached.1.all _ = _
-  rw [show cached.1 = search p q from cachedSearch_eq p q]
-  apply congrArg (fun predicate => (search p q).all predicate)
-  funext entry
-  obtain ⟨key, seed⟩ := entry
-  change agreesAt anchor seed
-    (RegionSearch.fetch (buildPlan p q) key cached.2).1.val.left
-    (RegionSearch.fetch (buildPlan p q) key cached.2).1.val.right = _
-  rw [(RegionSearch.fetch (buildPlan p q) key cached.2).1.property]
+  rw [regionControlCheck, (preparePlan p q).property, checkPlan, RegionSearch.checkCached_eq]
   rfl
 
 private theorem regionObligations_correct (p q : Ctrl d n) (anchor : Pkt d n) (xs : Obligations d n) :

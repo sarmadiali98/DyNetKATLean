@@ -236,6 +236,40 @@ private def silentBody : SPP.Policy 1 2 := .seq (atBit 0) (setBit 1)
   (.seq (embed (.union .id silentBody)) .dup)
 #guard !(terminalSnapshotCheck (.seq .dup .dup : SymTiny) .dup).isSome
 
+-- A guarded star can leave its ingress value, while carrying the other
+-- field from the original input into every reachable snapshot.
+private def guardedChain (suffix : SPP.Policy 2 3) : SPPProgram 2 3 :=
+  let ingress : SPP.Policy 2 3 := .fieldTestFor (0 : Fin 2) (0 : Fin 3)
+  .seq (embed (.seq ingress suffix)) .dup
+
+#eval show IO Unit from do
+  let write (v : Fin 3) : SPP.Policy 2 3 := .assign1 (0 : Fin 2) v
+  let hop (u v : Fin 3) : SPP.Policy 2 3 := .seq (.fieldTestFor (0 : Fin 2) u) (write v)
+  let chain := guardedChain (.star (.union (hop 0 1) (hop 1 2)))
+  let expected := guardedChain (.union .id (.union (write 1) (write 2)))
+  let missing := guardedChain (.union .id (write 1))
+  let losesInput := guardedChain
+    (.seq (.union .id (.union (write 1) (write 2))) (.assign1 (1 : Fin 2) (0 : Fin 3)))
+  unless regionCheck chain expected && check chain expected &&
+      !regionCheck chain missing && !check chain missing &&
+      !regionCheck chain losesInput && !check chain losesInput do
+    throw (IO.userError "guarded star lost reachability or input correlation")
+  -- The additional snapshot forces region search. The silent loop
+  -- reaches the same control with new packet fragments in successive rounds.
+  let chainTwice := Program.seq chain .dup
+  let expectedTwice := Program.seq expected .dup
+  let missingTwice := Program.seq missing .dup
+  unless regionCheck chainTwice expectedTwice && check chainTwice expectedTwice &&
+      !regionCheck chainTwice missingTwice && !check chainTwice missingTwice do
+    throw (IO.userError "silent frontier lost a fragment at a revisited control")
+
+-- The silent cycle can change the final packet before any snapshot.
+#guard !regionCheck (.star (.seq (embed silentBody) .dup)) (embed (.star silentBody))
+
+-- The initial final-packet relations are empty. The mismatch is reachable
+-- only after consuming a snapshot, and must still be detected.
+#guard !regionCheck (.seq .dup (embed (setBit 0))) (.seq .dup (embed (setBit 1)))
+
 -- Matrix squaring is selected for a loop with no new structural pairs.
 -- The chain would add a non-identity pair on its first square.
 #guard prefersSilentSquaring (control (.star (embed (setBit 1)) : SymTiny))

@@ -1,10 +1,10 @@
 # Full NetKAT history benchmark
 
-[Frontier setup profile and latest rerun](FRONTIER-SETUP.md) · [Adaptive closure](ADAPTIVE-CLOSURE.md) · [Silent squaring](SILENT-SQUARING.md) · [Frontier checker profile](REGION-PROFILE.md) · [Symbolic outer search](REGIONS.md) · [Earlier optimizations](OPTIMIZATIONS.md)
+[Keyed visited store](KEYED-VISITED.md) · [Silent frontier profile](SHARED-EDGES-FRONTIER-PROFILE.md) · [Shared control edges](SHARED-CONTROL-EDGES.md) · [Early mismatch follow-up profile](EARLY-MISMATCH-PROFILE.md) · [Early mismatch detection](EARLY-MISMATCH.md) · [Guarded ingress closure](GUARDED-INGRESS.md) · [Silent-chain profile and baseline replay](SILENT-CHAIN-PROFILE.md) · [Frontier setup](FRONTIER-SETUP.md) · [Adaptive closure](ADAPTIVE-CLOSURE.md) · [Silent squaring](SILENT-SQUARING.md) · [Frontier checker profile](REGION-PROFILE.md) · [Symbolic outer search](REGIONS.md) · [Earlier optimizations](OPTIMIZATIONS.md)
 
 The suite measures equivalence of packet histories with `Full.check`,
 `Full.symbolicCheck`, `Full.regionCheck`, and KATch's `Bisim.bisim`.
-The [latest paired run](FRONTIER-SETUP.md) also measures the preceding
+The [latest paired run](KEYED-VISITED.md) also measures the preceding
 `Full.regionCheck` build. The hybrid symbolic
 checker keeps an SPP per residual control during silent closure. It composes
 each set with the verified SPP for a test or assignment, then unions the

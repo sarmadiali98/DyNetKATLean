@@ -1,0 +1,9 @@
+case,build,verdict,total_controlEdges,during_prepareSilentRelations
+upstream-cycle-delete-dup,early-mismatch,false,33,33
+upstream-cycle-delete-dup,shared-control-edges,false,11,11
+upstream-e4-vs-e5,early-mismatch,true,58,36
+upstream-e4-vs-e5,shared-control-edges,true,34,12
+upstream-e4-vs-e6,early-mismatch,true,85,54
+upstream-e4-vs-e6,shared-control-edges,true,49,18
+upstream-small-commute-after-star,early-mismatch,true,48,30
+upstream-small-commute-after-star,shared-control-edges,true,28,10

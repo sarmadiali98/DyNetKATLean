@@ -83,9 +83,24 @@ private theorem terminal_eq (p q : SPP.Policy d n) :
     intro x y
     rw [terminal_holds, terminal_holds, h]
 
--- Compile the recognized silent block as a single SPP. Its star cases use
--- SPP.star directly, including when the star occurs after an ingress test.
+-- A trailing equality test restricts the packets that enter the star.
+private def guardedIngress : SPP.Policy d n → Bool
+  | .test (.pFieldEq _) | .completeTest _ => true
+  | .seq _ q => guardedIngress q
+  | _ => false
+
+-- Use the certified prefix-first closure for guarded stars. The diagrams
+-- retain the relation from each original input to its reachable packets.
 private def compileBlock : (p : SPP.Policy d n) → SPP.M n (SPP.Cert (Semantics p))
+  | .seq p (.star q) => do
+    let a ← compileBlock p
+    let b ← compileBlock q
+    if guardedIngress p then
+      SPP.seqStar p q a b
+    else
+      let loop ← SPP.star q b
+      let c ← SPP.times d a.val loop.val
+      return ⟨c.val,by rw [c.property,a.property,loop.property]; rfl⟩
   | .seq p q => do
     let a ← compileBlock p
     let b ← compileBlock q

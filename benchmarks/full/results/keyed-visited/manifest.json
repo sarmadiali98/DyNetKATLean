@@ -1,0 +1,142 @@
+{
+  "katch_commit": "1af6d337bd45d3d95a32efd89b32fbdd76ee7efa",
+  "jar_sha256": "4a72cf8cc93ac31f5cb91d6dc4d6315d9e3175007fd5a1395c0909834a25f68e",
+  "lean_executable_sha256": "6b0f3bb1abddde90fb1420ba6de21773d5456798648cc8c138683e17d6c6c84d",
+  "java": "openjdk version \"25.0.5.1\" 2026-11-17\nOpenJDK Runtime Environment (build 25.0.5.1+2-1-26.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-26.04.1-Ubuntu, mixed mode, sharing)",
+  "lean": "leanprover/lean4:v4.19.0",
+  "cpu": 4,
+  "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "cpu_model": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  6\nOn-line CPU(s) list:                     0-5\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz\nCPU family:                              6\nModel:                                   158\nThread(s) per core:                      1\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                10\nCPU(s) scaling MHz:                      97%\nCPU max MHz:                             4100.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                6000.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\nL1d cache:                               192 KiB (6 instances)\nL1i cache:                               192 KiB (6 instances)\nL2 cache:                                1.5 MiB (6 instances)\nL3 cache:                                9 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-5\nVulnerability Gather data sampling:      Vulnerable\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                      Mitigation; PTE Inversion\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT disabled\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Mitigation; Microcode\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Mitigation; TSX disabled\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+  "engines": [
+    "reference",
+    "symbolic",
+    "katch",
+    "regions",
+    "baseline_regions"
+  ],
+  "warmup_per_case_katch": 150,
+  "samples_per_engine_case": 7,
+  "workload": [
+    {
+      "case": "upstream-e4-vs-e5",
+      "source": "KATch e4.nk and e5.nk",
+      "sha256": "0fc77b016b872fb42b16a4d65063c81034f6d3f658f1585d2798d97ddcc1a1ed",
+      "expected": true
+    },
+    {
+      "case": "upstream-e4-vs-e6",
+      "source": "KATch e4.nk and e6.nk",
+      "sha256": "fe3d139e1d7bd406cc50667d67e8d2487ef61524f06b52b2a82a1de97a29a85b",
+      "expected": true
+    },
+    {
+      "case": "upstream-cycle-delete-dup",
+      "source": "KATch e4.nk, generated right operand",
+      "sha256": "e3647b34c7237d52579a665bdff667e03f6a37fd6e5cbae70fc560606cd10f4d",
+      "expected": false
+    },
+    {
+      "case": "upstream-small-commute-after-star",
+      "source": "nkpl/tests/small.nkpl:18",
+      "sha256": "990a7446cce7b82437debf03ce92ad2414f58d172b0c519207f46289e612228d",
+      "expected": true
+    },
+    {
+      "case": "upstream-small-nonempty-history",
+      "source": "nkpl/tests/small.nkpl:21",
+      "sha256": "0f5256e7d2ba3a38653a4bb3cc21c62ea6b4e19fb64ed6d7af7541fe79c3c07c",
+      "expected": false
+    },
+    {
+      "case": "upstream-small-dup-vs-same-output",
+      "source": "nkpl/tests/small.nkpl:108",
+      "sha256": "19e84d71a47b8a52cd404b79796f8c8af50de7356f5f2a815affbc57ca8bbe58",
+      "expected": false
+    },
+    {
+      "case": "upstream-test-reachable-history",
+      "source": "nkpl/tests/test.nkpl:1",
+      "sha256": "46ef677b45553f3739d9d521b4123e505aa2c76d1417ef2432f3ac5ecd96c97c",
+      "expected": false
+    },
+    {
+      "case": "snapshot-before-vs-after",
+      "source": "generated",
+      "sha256": "b84c84984f047574f5027bd5cf8de531ced17152102944d5cac56d1808226d5c",
+      "expected": false
+    },
+    {
+      "case": "same-final-different-order",
+      "source": "generated",
+      "sha256": "21dc8100e7d81e5cb9c1047bec84f59e8457dc16f5c6d8150bd6b1ff0e586cd1",
+      "expected": false
+    },
+    {
+      "case": "guard-blocks-snapshot",
+      "source": "generated",
+      "sha256": "9cd091c7d93a216926c6ea76f9e2512db00e96479d3a379545c8ee8a033489a7",
+      "expected": true
+    },
+    {
+      "case": "dup-star-unfold",
+      "source": "generated",
+      "sha256": "1a2713aaeb4d88f593f12b9b41b37b7725092b120eddd7912966fdba3e195d6b",
+      "expected": true
+    },
+    {
+      "case": "dup-star-vs-12",
+      "source": "generated",
+      "sha256": "4fbb5655943bf4924148dd0552d413a0557e3eb74b63317bfad1e3e270c84a50",
+      "expected": false
+    },
+    {
+      "case": "silent-chain-4",
+      "source": "generated",
+      "sha256": "5337ddd4831d645a998f6e9d3ce34261a07a78d60ddbdc00014c607a83f7e0a1",
+      "expected": true
+    },
+    {
+      "case": "silent-chain-missing-4",
+      "source": "generated",
+      "sha256": "fde8b9b370abbd555c9b0278f8e302cb341da8c9caeae954d3b1643f38a53bde",
+      "expected": false
+    },
+    {
+      "case": "silent-chain-8",
+      "source": "generated",
+      "sha256": "35dd5f447807520fce8109ea34d2a28fcc6355b203ca346a5f6ccb749e99fe4a",
+      "expected": true
+    },
+    {
+      "case": "silent-chain-missing-8",
+      "source": "generated",
+      "sha256": "174769f7511e2b690b921d18971c981037bd570aaabcb9f4dea34eba95e263c1",
+      "expected": false
+    },
+    {
+      "case": "silent-chain-16",
+      "source": "generated",
+      "sha256": "0ef6c8d26522ce8d52ce01353644c8dc90cd3243a3cf886b6a62a3ee73db382b",
+      "expected": true
+    },
+    {
+      "case": "silent-chain-missing-16",
+      "source": "generated",
+      "sha256": "ad91ecd08561b2a266045a7a1a19e22ea0820c4341d52d821db707a4095730c3",
+      "expected": false
+    },
+    {
+      "case": "snapshot-branch-2",
+      "source": "generated",
+      "sha256": "3fb9acfe5a549cc2fe8efac8234913951cbda9f545d1f01046ca2cdb6f55c6bd",
+      "expected": true
+    },
+    {
+      "case": "snapshot-branch-3",
+      "source": "generated",
+      "sha256": "9a59d90ceab193a23755acde972fcd77ebf7e7a94785502da7fbb5140a519fc9",
+      "expected": true
+    }
+  ],
+  "baseline_executable_sha256": "27b6d0754be2227a23897b7c0b4a852918b04a3020a93e504030fcfcb827446b"
+}

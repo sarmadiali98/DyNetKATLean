@@ -1,0 +1,9 @@
+case,build,verdict,prepareSilentRelations,applyFrontier,partitionTransitions,agreesAt
+upstream-cycle-delete-dup,guarded-ingress,false,2,6,3,1
+upstream-cycle-delete-dup,early-mismatch,false,2,2,0,1
+upstream-e4-vs-e5,guarded-ingress,true,2,6,3,3
+upstream-e4-vs-e5,early-mismatch,true,2,6,3,3
+upstream-e4-vs-e6,guarded-ingress,true,2,6,3,3
+upstream-e4-vs-e6,early-mismatch,true,2,6,3,3
+upstream-small-commute-after-star,guarded-ingress,true,2,8,4,5
+upstream-small-commute-after-star,early-mismatch,true,2,8,4,5

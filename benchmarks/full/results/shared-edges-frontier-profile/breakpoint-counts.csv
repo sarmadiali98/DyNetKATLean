@@ -1,0 +1,17 @@
+case,function,total,within_frontier
+upstream-cycle-delete-dup,applyFrontier,2,2
+upstream-cycle-delete-dup,insertDiagram,108,44
+upstream-cycle-delete-dup,combine,18,18
+upstream-cycle-delete-dup,image,34,32
+upstream-e4-vs-e5,applyFrontier,6,6
+upstream-e4-vs-e5,insertDiagram,120,44
+upstream-e4-vs-e5,combine,35,18
+upstream-e4-vs-e5,image,43,32
+upstream-e4-vs-e6,applyFrontier,6,6
+upstream-e4-vs-e6,insertDiagram,240,86
+upstream-e4-vs-e6,combine,51,26
+upstream-e4-vs-e6,image,55,44
+upstream-small-commute-after-star,applyFrontier,8,8
+upstream-small-commute-after-star,insertDiagram,122,50
+upstream-small-commute-after-star,combine,75,22
+upstream-small-commute-after-star,image,63,42
